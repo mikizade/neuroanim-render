@@ -27,7 +27,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANIM = HERE / "mechanism_anim.py"
-ALLOWED_PRESETS = {"neuron", "bars", "textcard", "ring", "timeline"}
+ALLOWED_PRESETS = {"neuron", "bars", "textcard", "ring", "timeline", "style_mafia", "style_crayon"}
+# stil testi presetləri: öz skriptləri ilə render olunur (yalnız --out qəbul edir)
+STYLE_SCRIPTS = {"style_mafia": "style_mafia.py", "style_crayon": "style_crayon.py"}
 # keys consumed by the runner, not passed to mechanism_anim.py
 RUNNER_KEYS = {"name", "preset"}
 
@@ -46,6 +48,8 @@ def build_cmd(clip: dict, defaults: dict, out_dir: Path, manifest_fps=None) -> l
         raise ValueError(f"{name}: preset must be one of {sorted(ALLOWED_PRESETS)}")
     if manifest_fps and "fps" not in clip and "fps" not in defaults:
         merged["fps"] = manifest_fps
+    if preset in STYLE_SCRIPTS:
+        return [sys.executable, str(HERE / STYLE_SCRIPTS[preset]), "--out", str(out_dir / f"{name}.mp4")]
     cmd = [sys.executable, str(ANIM), preset, "--out", str(out_dir / f"{name}.mp4")]
     for k, v in merged.items():
         if k in RUNNER_KEYS or v is None or v == "":

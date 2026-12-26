@@ -1,0 +1,7 @@
+{
+  "episode": "style_test",
+  "clips": [
+    { "name": "stil_A_illu_kamera", "preset": "style_mafia" },
+    { "name": "stil_B_doodle", "preset": "style_crayon" }
+  ]
+}
