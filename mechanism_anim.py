@@ -5,6 +5,8 @@ Renders a short motion-graphics clip straight to H.264 MP4 via ffmpeg:
   - neuron   : signal traveling along a pathway between two labelled nodes
   - bars     : staggered comparison bars with counting values
   - textcard : kinetic 1–3 line chapter / quote card
+  - ring     : animated one-stat circular gauge with count-up value
+  - timeline : 2–6 step mechanism / time-axis with a filling line
 
 Deps: Python 3.11+, Pillow, numpy, ffmpeg (libx264) on PATH.
 Palette: bg #0B0D12, amber #F5A524, ice #7DD3FC, text #E8E6E1, muted #8A93A6.
@@ -14,6 +16,8 @@ Examples:
       --label-a "Reiz" --label-b "Amygdala" --caption "In 90 Millisekunden übernimmt dein Körper."
   python3 mechanism_anim.py bars --out bars.mp4 --labels "Erinnert|Erfunden" --values "38|72" --suffix "%"
   python3 mechanism_anim.py textcard --out card.mp4 --lines "Dein Gehirn|belügt dich" --kicker "Kapitel 1"
+  python3 mechanism_anim.py ring --out ring.mp4 --values "72" --suffix "%" --labels "der Befragten"
+  python3 mechanism_anim.py timeline --out timeline.mp4 --labels "Reiz|Amygdala|Reaktion" --values "0 ms|90 ms|300 ms"
   python3 mechanism_anim.py neuron ... --size 1080x1920   # 9:16 Shorts
 """
 from __future__ import annotations
@@ -426,10 +430,160 @@ def render_textcard(args, W, H, t, dur, bg, bold, reg, s):
     return frame
 
 
+def render_ring(args, W, H, t, dur, bg, bold, reg, s):
+    """Animated circular one-stat gauge (value / max)."""
+    frame = bg.copy()
+    d = ImageDraw.Draw(frame)
+    portrait = H > W
+    margin = int(W * 0.065)
+    draw_eyebrow(d, margin, int(H * 0.07), s, bold)
+
+    cap_f = ImageFont.truetype(bold, int(52 * s))
+    y_cap = int(H * 0.125)
+    if args.caption:
+        for ln in wrap_lines(d, args.caption, cap_f, W - 2 * margin)[:2]:
+            d.text((margin, y_cap), ln, font=cap_f, fill=TEXT)
+            y_cap += int(62 * s)
+
+    vals = [x.strip() for x in (args.values or "72").split("|") if x.strip()]
+    value = float(vals[0]) if vals else 0.0
+    vmax = args.max if args.max else 100.0
+    frac = clamp(value / vmax) if vmax > 0 else 0.0
+
+    cx = W * 0.5
+    cy = H * (0.56 if not portrait else 0.52)
+    r = min(W, H) * (0.205 if not portrait else 0.27)
+    w = max(10, int(28 * s))
+
+    # dim full track
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(26, 31, 43), width=w)
+
+    grow = ease_in_out((t - 0.35) / 1.25)
+    frac_now = frac * grow
+    start_deg = -90.0
+    end_deg = start_deg + 360.0 * frac_now
+
+    if frac_now > 0.002:
+        d.arc([cx - r, cy - r, cx + r, cy + r], start=start_deg, end=end_deg, fill=AMBER, width=w)
+        # rounded caps at both ends of the arc
+        for deg in (start_deg, end_deg):
+            a = math.radians(deg)
+            px, py = cx + r * math.cos(a), cy + r * math.sin(a)
+            cr = w / 2
+            d.ellipse([px - cr, py - cr, px + cr, py + cr], fill=AMBER)
+        # subtle inner accent ring
+        rr = r - w * 0.95
+        if rr > 10:
+            d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(30, 38, 54), width=max(2, int(3 * s)))
+
+    shown = value * grow
+    txt = (f"{shown:.0f}" if abs(value) >= 10 else f"{shown:.1f}") + (args.suffix or "")
+    vf = fit_font(args.font_bold, 124 * s, d, txt, r * 1.35)
+    d.text((cx, cy), txt, font=vf, fill=mix(BG, TEXT, 0.2 + 0.8 * grow), anchor="mm")
+
+    lab = ""
+    if args.labels:
+        lab = [x.strip() for x in args.labels.split("|") if x.strip()][0]
+    if lab:
+        lf = fit_font(args.font_bold, 30 * s, d, lab, r * 1.35)
+        d.text((cx, cy + r * 0.42), lab, font=lf, fill=mix(BG, MUTED, 0.25 + 0.75 * grow), anchor="mm")
+
+    if args.source:
+        sf = ImageFont.truetype(reg, int(20 * s))
+        d.text((margin, int(H * 0.93)), args.source, font=sf, fill=MUTED)
+    draw_progress(d, W, H, s, t, dur)
+    return frame
+
+
+def render_timeline(args, W, H, t, dur, bg, bold, reg, s):
+    """2–6 step horizontal (or vertical in 9:16) timeline with a filling line."""
+    frame = bg.copy()
+    d = ImageDraw.Draw(frame)
+    portrait = H > W
+    margin = int(W * 0.065)
+    draw_eyebrow(d, margin, int(H * 0.07), s, bold)
+
+    cap_f = ImageFont.truetype(bold, int(52 * s))
+    y_cap = int(H * 0.125)
+    if args.caption:
+        for ln in wrap_lines(d, args.caption, cap_f, W - 2 * margin)[:2]:
+            d.text((margin, y_cap), ln, font=cap_f, fill=TEXT)
+            y_cap += int(62 * s)
+
+    labels = [x.strip() for x in (args.labels or "A|B|C").split("|") if x.strip()][:6]
+    n = len(labels)
+    values = [x.strip() for x in (args.values or "").split("|") if x.strip()]
+    p = ease_in_out((t - 0.35) / max(0.9, dur * 0.60))
+
+    if not portrait:
+        x0, x1 = W * 0.12, W * 0.88
+        y = H * 0.53
+        d.line([(x0, y), (x1, y)], fill=PATH_DIM, width=max(4, int(7 * s)))
+        xp = x0 + (x1 - x0) * p
+        if xp > x0:
+            d.line([(x0, y), (xp, y)], fill=mix(BG, AMBER, 0.9), width=max(4, int(7 * s)))
+        cell = (x1 - x0) / max(n - 1, 1)
+        for i, lab in enumerate(labels):
+            fi = i / max(n - 1, 1)
+            xi = x0 + (x1 - x0) * fi
+            active = p >= fi - 1e-6
+            if active:
+                r = 13 * s
+                d.ellipse([xi - r, y - r, xi + r, y + r], fill=AMBER)
+            else:
+                r = 11 * s
+                d.ellipse([xi - r, y - r, xi + r, y + r], outline=(80, 92, 116), width=max(2, int(4 * s)))
+            if i < len(values) and values[i]:
+                vf = fit_font(args.font_bold, 38 * s, d, values[i], cell * 0.9)
+                vw = d.textlength(values[i], font=vf)
+                d.text((xi - vw / 2, y - 78 * s), values[i], font=vf,
+                       fill=mix(BG, AMBER if active else MUTED, 0.95 if active else 0.7))
+            lf = fit_font(args.font_bold, 29 * s, d, lab, cell * 0.9)
+            lw = d.textlength(lab, font=lf)
+            d.text((xi - lw / 2, y + 34 * s), lab, font=lf,
+                   fill=mix(BG, TEXT, 0.9 if active else 0.55))
+    else:
+        x = W * 0.22
+        y0, y1 = H * 0.32, H * 0.68
+        d.line([(x, y0), (x, y1)], fill=PATH_DIM, width=max(4, int(7 * s)))
+        yp = y0 + (y1 - y0) * p
+        if yp > y0:
+            d.line([(x, y0), (x, yp)], fill=mix(BG, AMBER, 0.9), width=max(4, int(7 * s)))
+        for i, lab in enumerate(labels):
+            fi = i / max(n - 1, 1)
+            yi = y0 + (y1 - y0) * fi
+            active = p >= fi - 1e-6
+            if active:
+                r = 13 * s
+                d.ellipse([x - r, yi - r, x + r, yi + r], fill=AMBER)
+            else:
+                r = 11 * s
+                d.ellipse([x - r, yi - r, x + r, yi + r], outline=(80, 92, 116), width=max(2, int(4 * s)))
+            tx = x + 44 * s
+            max_w = W - tx - margin
+            if i < len(values) and values[i]:
+                vf = fit_font(args.font_bold, 36 * s, d, values[i], max_w)
+                d.text((tx, yi - 46 * s), values[i], font=vf,
+                       fill=mix(BG, AMBER if active else MUTED, 0.95 if active else 0.7))
+                lf = fit_font(args.font_bold, 28 * s, d, lab, max_w)
+                d.text((tx, yi + 2 * s), lab, font=lf,
+                       fill=mix(BG, TEXT, 0.9 if active else 0.55))
+            else:
+                lf = fit_font(args.font_bold, 30 * s, d, lab, max_w)
+                d.text((tx, yi - 20 * s), lab, font=lf,
+                       fill=mix(BG, TEXT, 0.9 if active else 0.55))
+
+    if args.source:
+        sf = ImageFont.truetype(reg, int(20 * s))
+        d.text((margin, int(H * 0.93)), args.source, font=sf, fill=MUTED)
+    draw_progress(d, W, H, s, t, dur)
+    return frame
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="NeuroNächte mechanism animation generator")
-    ap.add_argument("preset", choices=["neuron", "bars", "textcard"])
+    ap.add_argument("preset", choices=["neuron", "bars", "textcard", "ring", "timeline"])
     ap.add_argument("--out", required=True, help="output .mp4 path")
     ap.add_argument("--duration", type=float, default=6.0)
     ap.add_argument("--fps", type=int, default=30)
@@ -443,6 +597,7 @@ def main():
     ap.add_argument("--labels", default="")
     ap.add_argument("--values", default="")
     ap.add_argument("--suffix", default="")
+    ap.add_argument("--max", type=float, default=100.0, help="ring: maximum value for the gauge")
     ap.add_argument("--source", default="")
     ap.add_argument("--lines", default="")
     ap.add_argument("--kicker", default="")
@@ -465,7 +620,8 @@ def main():
 
     bg = make_background(W, H)
     nframes = max(1, int(round(args.duration * args.fps)))
-    renderer = {"neuron": render_neuron, "bars": render_bars, "textcard": render_textcard}[args.preset]
+    renderer = {"neuron": render_neuron, "bars": render_bars, "textcard": render_textcard,
+                "ring": render_ring, "timeline": render_timeline}[args.preset]
 
     out = os.path.abspath(args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)

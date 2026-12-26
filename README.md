@@ -5,6 +5,11 @@ Bu qovluq **lokal kompüterdə heç nə quraşdırmadan** (Node, Python, ffmpeg 
 Google Flow (şəkillər), ElevenLabs (səs) və YouTube brauzerdə işləyir — animasiya serveri isə aşağıdakı
 pulsuz yollardan biri ilə işləyir.
 
+> **Canlı repo (2026-12-26):** `https://github.com/mikizade/neuroanim-render` (public) — bütün fayllar
+> yüklənib, ilk run (#1, `manifests/ep001.json`) **52 saniyəyə uğurla bitdi**, artifact: `neuroanim-1`.
+> Presetlər: `neuron`, `bars`, `textcard`, `ring`, `timeline`. Agent üçün qısa təlimat:
+> `.opencode/skills/render-actions/SKILL.md`.
+
 > Tam araşdırma və rəqəmlər: `research/production-tools/2026-12-25-free-render-servers.md`
 > Animasiya reseptləri: `.opencode/skills/motion-graphics/SKILL.md`
 
@@ -25,7 +30,11 @@ brauzerdə yükləməkdə çətinlik olarsa, agenti işə salıb `git push` etdi
 
 ## Manifest necə yazılır
 
-`manifests/ep001.json` nümunəsindəki kimi: hər klip = `preset` (`neuron`, `bars`, `textcard`) + bayraqlar.
+`manifests/ep001.json` nümunəsindəki kimi: hər klip = `preset` + bayraqlar.
+Presetlər: `neuron` (siqnal yolu), `bars` (2–5 müqayisə barı), `textcard` (mətn kartı),
+`ring` (bir rəqəmli dairəvi göstərici: `values`, `suffix`, `labels`, `max`),
+`timeline` (2–6 addımlı xətt: `labels`, `values`; 9:16-da avtomatik şaquli).
+Nümunə: `manifests/ep002.json` — `ring` və `timeline` (16:9 + 9:16).
 `mechanism_anim.py --help` bütün bayraqları göstərir. `name` = çıxan faylın adı (`<name>.mp4`).
 `defaults` bütün kliplərə tətbiq olunur (`size`, `fps`, `duration`). 16:9 = `1920x1080`, 9:16 = `1080x1920`.
 

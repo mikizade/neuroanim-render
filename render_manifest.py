@@ -27,7 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANIM = HERE / "mechanism_anim.py"
-ALLOWED_PRESETS = {"neuron", "bars", "textcard"}
+ALLOWED_PRESETS = {"neuron", "bars", "textcard", "ring", "timeline"}
 # keys consumed by the runner, not passed to mechanism_anim.py
 RUNNER_KEYS = {"name", "preset"}
 
