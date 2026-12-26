@@ -1,0 +1,55 @@
+name: Render NeuroNächte clips
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: "Manifest path in this repo"
+        required: true
+        default: "manifests/ep001.json"
+      retention_days:
+        description: "Artifact retention (days)"
+        required: true
+        default: "14"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Install Python packages
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow numpy
+
+      - name: Render manifest
+        run: |
+          python3 render_manifest.py "${{ inputs.manifest }}" --out out
+          ls -la out
+          cat out/render_summary.json
+
+      - name: Upload rendered clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuroanim-${{ github.run_number }}
+          path: out/
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
