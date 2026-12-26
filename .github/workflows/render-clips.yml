@@ -13,7 +13,7 @@ on:
         default: "14"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: render-${{ github.ref }}
@@ -53,3 +53,15 @@ jobs:
           path: out/
           retention-days: ${{ inputs.retention_days }}
           if-no-files-found: error
+
+      - name: Publish clips to renders branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B renders
+          rm -rf renders && mkdir -p renders
+          cp out/*.mp4 renders/ 2>/dev/null || true
+          cp out/render_summary.json renders/ 2>/dev/null || true
+          git add -f renders
+          git commit -m "Renders for run ${{ github.run_number }} (${{ inputs.manifest }})" || true
+          git push -f origin renders
