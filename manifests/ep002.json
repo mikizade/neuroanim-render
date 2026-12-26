@@ -1,0 +1,41 @@
+{
+  "episode": "ep002",
+  "fps": 30,
+  "defaults": { "size": "1920x1080", "duration": 6 },
+  "clips": [
+    {
+      "name": "ep002_s02_ring",
+      "preset": "ring",
+      "values": "72",
+      "suffix": "%",
+      "labels": "der Befragten",
+      "caption": "Fast drei von vier merken es nicht.",
+      "source": "Quelle: Beispielstudie 2025"
+    },
+    {
+      "name": "ep002_s04_timeline",
+      "preset": "timeline",
+      "labels": "Reiz|Amygdala|Reaktion",
+      "values": "0 ms|90 ms|300 ms",
+      "caption": "So schnell übernimmt dein Körper.",
+      "source": "Quelle: Beispielstudie 2025"
+    },
+    {
+      "name": "ep002_s06_ring_short_916",
+      "preset": "ring",
+      "size": "1080x1920",
+      "values": "38",
+      "suffix": "%",
+      "labels": "erinnern sich",
+      "caption": "Was du gestern gesehen hast"
+    },
+    {
+      "name": "ep002_s08_timeline_short_916",
+      "preset": "timeline",
+      "size": "1080x1920",
+      "labels": "Reiz|Amygdala|Reaktion",
+      "values": "0 ms|90 ms|300 ms",
+      "caption": "In 90 Millisekunden."
+    }
+  ]
+}
