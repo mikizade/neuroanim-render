@@ -1,0 +1,43 @@
+{
+  "episode": "ep001",
+  "fps": 30,
+  "defaults": { "size": "1920x1080", "duration": 6 },
+  "clips": [
+    {
+      "name": "ep001_s01_card",
+      "preset": "textcard",
+      "duration": 5,
+      "lines": "Dein Gehirn|belügt dich",
+      "kicker": "Kapitel 1"
+    },
+    {
+      "name": "ep001_s03_neuron",
+      "preset": "neuron",
+      "duration": 6,
+      "label-a": "Reiz",
+      "label-b": "Amygdala",
+      "sublabel-a": "Sehen / Hören",
+      "sublabel-b": "Alarmzentrale",
+      "caption": "In 90 Millisekunden übernimmt dein Körper."
+    },
+    {
+      "name": "ep001_s05_bars",
+      "preset": "bars",
+      "duration": 6,
+      "labels": "Erinnert|Erfunden",
+      "values": "38|72",
+      "suffix": "%",
+      "caption": "Was du gestern gesehen hast",
+      "source": "Quelle: Beispielstudie 2025"
+    },
+    {
+      "name": "ep001_s07_neuron_short_916",
+      "preset": "neuron",
+      "size": "1080x1920",
+      "duration": 5,
+      "label-a": "Signal",
+      "label-b": "Thalamus",
+      "caption": "Jede Nacht."
+    }
+  ]
+}
