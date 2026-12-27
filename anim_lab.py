@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Animasiya testi — "Verlorene Berufe" kanalı üçün paper-cut / shadow-puppet animasiya.
+"""VB 001 — "Dein Leben als Abdecker" — ~62 s paper-cut animasiya (Verlorene Berufe).
 
-Məqsəd: 20 dəqiqəlik hərəkətsiz şəkillər (stills) yerinə *animasiya* — hərəkət edən
-fiqur, paralaks laylar, işıq/fənər, tüstü, qar, kağız keçidləri və kinetik başlıqlar.
-Sırf kod (PIL + numpy + ffmpeg), xarici şəkil yoxdur. 1920x1080, 30 fps, 26.5 s.
-VO = assets/anim_lab/vo1..4.mp3 (Edge TTS, de-DE-ChristophNeural).
+4 səhnə + başlıq/end card:
+  A (0–3.4)       kinetik kağız başlıq · B (3.95–27) gecə kəndi (paralaks, gəzən Abdecker)
+  C (27.6–46.4)   Wasen: kənddən kənarda daxma, qazan, tonqal, qarğalar
+  D (47.0–56.2)   Galgenberg: dar ağacı, yellənən kəndir, qarğalar
+  E (56.8–son)    end card
+Sırf kod (PIL + numpy + ffmpeg), xarici şəkil yoxdur. 1920x1080, 30 fps, ~62 s.
+VO = assets/vb001/vo01..14.mp3 (Edge TTS draft, de-DE-ChristophNeural).
+Ssenari: episodes/vb001-abdecker/script_60s.md · faktlar: research/episodes/vb001-abdecker.md
 
 İstifadə:
   python3 anim_lab.py --stills /tmp/prev --times 0.08,0.25,0.48,0.62,0.8,0.95
-  python3 anim_lab.py --out out/anim_testi_abdecker.mp4
+  python3 anim_lab.py --out out/vb001_abdecker_kurz.mp4
 """
 from __future__ import annotations
 
@@ -36,7 +40,7 @@ from style_lab import (  # noqa: E402
     collage_bg,
 )
 
-ASSETS = HERE / "assets" / "anim_lab"
+ASSETS = HERE / "assets" / "vb001"
 
 # ----------------------------------------------------------------------------
 # palitrası (kanalın öz thumbnail dili: tünd gecə + amber + kağız)
@@ -50,22 +54,95 @@ AMBER_RIM = (255, 178, 78)
 COOL_RIM = (150, 186, 226)
 
 # ----------------------------------------------------------------------------
-# timeline (saniyə)
+# timeline (saniyə) — VO fayllarının ölçülmüş uzunluğundan avtomatik qurulur
 # ----------------------------------------------------------------------------
-DUR = 26.5
-T_WIPE1 = (5.75, 6.30)     # A -> B
-T_WIPE2 = (18.70, 19.25)   # B -> C
-VO_TIMES = [("vo1.mp3", 0.95), ("vo2.mp3", 6.75), ("vo3.mp3", 11.95), ("vo4.mp3", 15.60)]
-VO_DUR: dict[str, float] = {}
-
-SUBS = [
-    (0.95, 2.75, [("Dein Vater ist ", CREAM), ("Abdecker.", AMBER_L)]),
-    (2.80, 5.55, [("Also wirst ", CREAM), ("auch du", AMBER_L), (" einer.", CREAM)]),
-    (6.75, 9.15, [("Die Kinder gehen auf die ", CREAM), ("andere", AMBER_L)]),
-    (9.20, 11.10, [("Straßenseite, wenn sie dich ", CREAM), ("sehen.", AMBER_L)]),
-    (11.95, 14.95, [("Und trotzdem braucht dich ", CREAM), ("jedes Dorf.", AMBER_L)]),
-    (15.60, 18.65, [("Das hier ist ", CREAM), ("dein Leben", AMBER_L), (" als Abdecker.", CREAM)]),
+# (fayl, başlıq, subtitle parçaları)  — 7 blok / 14 sətir
+VO_LINES = [
+    ("vo01.mp3", "B1", [("Im Dorf nannte dich ", CREAM), ("niemand", AMBER_L), (" beim Namen.", CREAM)]),
+    ("vo02.mp3", "B1", [("Man nannte dich nur: den ", CREAM), ("Schinder.", AMBER_L)]),
+    ("vo03.mp3", "B2", [("Dein Vater war ", CREAM), ("Abdecker.", AMBER_L), (" Also warst auch du einer.", CREAM)]),
+    ("vo04.mp3", "B3", [("Die Bauern mussten dir ", CREAM), ("jedes tote Tier", AMBER_L), (" bringen.", CREAM)]),
+    ("vo05.mp3", "B3", [("Du zogst die Haut ab, kochtest das Fett zu ", CREAM), ("Lampentalg", AMBER_L)]),
+    ("vo06.mp3", "B3", [("und sammeltest Knochen für die ", CREAM), ("Seifensieder.", AMBER_L)]),
+    ("vo07.mp3", "B4", [("Arbeiten durftest du nur ", CREAM), ("draußen vor dem Dorf.", AMBER_L)]),
+    ("vo08.mp3", "B4", [("Wegen des Gestanks – und der Angst vor ", CREAM), ("Seuchen.", AMBER_L)]),
+    ("vo09.mp3", "B5", [("Bis ", CREAM), ("1817", AMBER_L), (" galt dein Beruf als anrüchig.", CREAM)]),
+    ("vo10.mp3", "B5", [("Du warst fast ", CREAM), ("ausgeschlossen.", AMBER_L)]),
+    ("vo11.mp3", "B5", [("Heiraten solltest du nur eine von ", CREAM), ("deinesgleichen.", AMBER_L)]),
+    ("vo12.mp3", "B6", [("Und das Verrückte: Der Henker des Dorfes war oft ", CREAM), ("derselbe Mann.", AMBER_L)]),
+    ("vo13.mp3", "B6", [("Denn von ein paar Hinrichtungen im Jahr konnte ", CREAM), ("niemand leben.", AMBER_L)]),
+    ("vo14.mp3", "B7", [("Das hier ist ", CREAM), ("dein Leben", AMBER_L), (" als Abdecker.", CREAM)]),
 ]
+BLOCKS = [[0, 1], [2], [3, 4, 5], [6, 7], [8, 9, 10], [11, 12], [13]]
+
+TITLE_END = 3.40
+WIPE_W = 0.55
+INNER_GAP = 0.18
+BLOCK_GAP = 0.38
+LEAD_IN = 0.35
+E_CARD_LEAD = 0.78
+E_CARD_TAIL = 0.90
+FADE_OUT = 0.55
+
+VO_DUR: dict[str, float] = {}
+for _n, _, _ in VO_LINES:
+    _p = ASSETS / _n
+    VO_DUR[_n] = probe_dur(_p) if _p.exists() else 3.2
+
+
+def _build_schedule():
+    vo_times: list[tuple[str, float]] = []
+    subs: list[tuple[float, float, list]] = []
+    starts: dict[int, float] = {}
+    ends: dict[int, float] = {}
+
+    def run_block(bi: int, t0: float) -> float:
+        t = t0
+        blk = BLOCKS[bi]
+        for k, li in enumerate(blk):
+            name, _tag, parts = VO_LINES[li]
+            d = VO_DUR[name]
+            vo_times.append((name, round(t, 3)))
+            subs.append((t - 0.08, t + d + 0.16, parts))
+            t += d
+            if k < len(blk) - 1:
+                t += INNER_GAP
+        return t
+
+    t = TITLE_END + WIPE_W + LEAD_IN
+    for bi in (0, 1, 2):
+        starts[bi] = t
+        t = run_block(bi, t)
+        ends[bi] = t
+        if bi < 2:
+            t += BLOCK_GAP
+    wipe2 = (ends[2] + 0.02, ends[2] + 0.02 + WIPE_W)
+    t = wipe2[1] + LEAD_IN
+    for bi in (3, 4):
+        starts[bi] = t
+        t = run_block(bi, t)
+        ends[bi] = t
+        if bi == 3:
+            t += BLOCK_GAP
+    wipe3 = (ends[4] + 0.02, ends[4] + 0.02 + WIPE_W)
+    t = wipe3[1] + LEAD_IN
+    starts[5] = t
+    ends[5] = run_block(5, t)
+    wipe4 = (ends[5] + 0.02, ends[5] + 0.02 + WIPE_W)
+    t = wipe4[1] + E_CARD_LEAD
+    starts[6] = t
+    ends[6] = run_block(6, t)
+    dur = ends[6] + E_CARD_TAIL + FADE_OUT
+    dur = math.ceil(dur * 20) / 20.0
+    return vo_times, subs, starts, ends, wipe2, wipe3, wipe4, dur
+
+
+VO_TIMES, SUBS, B_STARTS, B_ENDS, T_WIPE2, T_WIPE3, T_WIPE4, DUR = _build_schedule()
+B0 = TITLE_END + WIPE_W           # scene B start
+T_WIPE1 = (TITLE_END, B0)         # A -> B
+C0 = T_WIPE2[1]                   # scene C start
+D0 = T_WIPE3[1]                   # scene D start
+E0 = T_WIPE4[1]                   # end card start
 
 # ----------------------------------------------------------------------------
 # kiçik köməkçilər
@@ -411,37 +488,37 @@ def title_card(t: float, end_card: bool = False) -> Image.Image:
     img = collage_bg().copy()
     if not end_card:
         # sol üst: kanal lenti
-        q = ease_out(clamp01((t - 0.15) / 0.5))
+        q = ease_out(clamp01((t - 0.08) / 0.42))
         paste(img, strip_title(), lerp(-340, 450, q), 132, angle=-2.4, alpha=clamp01(q * 2.5))
         # "Dein Leben als"
-        q = ease_out(clamp01((t - 0.85) / 0.5))
+        q = ease_out(clamp01((t - 0.55) / 0.42))
         if q > 0:
             spr = text_spr("Dein Leben als", F_SERIF, 124, INK_NAVY, pad=6)
             paste(img, spr, 610, lerp(336, 300, q) + (1 - q) * 36, alpha=clamp01(q * 1.8))
         # "ABDECKER" amber lent
-        sc, al = popv(t, 2.05, 0.42, 2.1)
+        sc, al = popv(t, 1.35, 0.40, 2.1)
         if al > 0:
             paste(img, strip_abdecker_big(), 610, 540, scale=0.62 + 0.38 * sc, angle=-2.2, alpha=al)
         # alt lent
-        q = ease_out(clamp01((t - 3.25) / 0.45))
+        q = ease_out(clamp01((t - 2.20) / 0.40))
         if q > 0:
             paste(img, strip_sub("JEDE WOCHE EIN LEBEN", 2.7, INK_NAVY, CREAM, 42), lerp(250, 620, q), 742,
                   angle=1.4, alpha=clamp01(q * 2))
         # möhür
-        sc, al = popv(t, 4.45, 0.34, 2.4)
+        sc, al = popv(t, 2.85, 0.32, 2.4)
         if al > 0:
             paste(img, stamp_folge(), 262, 902, scale=0.52 + 0.28 * sc, angle=-12, alpha=al)
         # sağ: çərçivəli siluet foto
-        q = ease_out(clamp01((t - 1.35) / 0.6))
+        q = ease_out(clamp01((t - 0.90) / 0.52))
         if q > 0:
             px = lerp(1980, 1570, q)
             paste(img, puppet_photo(), px, 512 + math.sin(t * 0.9) * 4, scale=0.92 + 0.06 * q, angle=3.4, alpha=clamp01(q * 2.5))
-        tq = popv(t, 2.25, 0.3)
+        tq = popv(t, 1.52, 0.3)
         if tq[1] > 0:
             paste(img, tape_sprite(160, 36, 2.2), 1318, 180, scale=tq[0], angle=-33, alpha=tq[1] * 0.95)
             paste(img, tape_sprite(160, 36, 5.5), 1822, 198, scale=tq[0], angle=36, alpha=tq[1] * 0.95)
         # yüngül kamera hərəkəti
-        p = clamp01(t / 6.2)
+        p = clamp01(t / 3.4)
         img = camera_zoom(img, zoom=1.0 + 0.035 * ease_in_out(p), pan=(lerp(-10, 12, p), 0))
         return img
 
@@ -528,7 +605,7 @@ def cloud_band() -> Image.Image:
 
 @lru_cache(maxsize=None)
 def hills_layer() -> Image.Image:
-    lw = 2400
+    lw = 2600
     im = Image.new("RGBA", (lw, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     xs = list(range(0, lw + 1, 24))
@@ -548,7 +625,7 @@ _WINDOWS: list[tuple] = []
 
 @lru_cache(maxsize=None)
 def village_layer() -> Image.Image:
-    lw = 2900
+    lw = 3400
     im = Image.new("RGBA", (lw, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     rng = random.Random(2026)
@@ -620,7 +697,7 @@ def village_layer() -> Image.Image:
 
 @lru_cache(maxsize=None)
 def trees_layer() -> Image.Image:
-    lw = 3600
+    lw = 4400
     im = Image.new("RGBA", (lw, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     rng = random.Random(77)
@@ -637,7 +714,7 @@ def trees_layer() -> Image.Image:
             da = rng.uniform(0.32, 0.72) * (1 if j % 2 == 0 else -1) * rng.choice([1, 1, 0.8])
             branch(x2, y2, ang + da * 0.7, ln * rng.uniform(0.62, 0.78), wd * 0.62, depth - 1)
 
-    for tx in [90, 420, 760, 1160, 1500, 1880, 2260, 2600, 2990, 3380]:
+    for tx in [90, 420, 760, 1160, 1500, 1880, 2260, 2600, 2990, 3380, 3760, 4140]:
         tx += rng.uniform(-50, 50)
         th = rng.uniform(46, 70)
         d.polygon([(tx - th * 0.5, base_y), (tx - 10, base_y - 250), (tx + 10, base_y - 250), (tx + th * 0.5, base_y)],
@@ -654,7 +731,7 @@ def trees_layer() -> Image.Image:
 
 @lru_cache(maxsize=None)
 def ground_layer() -> Image.Image:
-    lw = 3900
+    lw = 5000
     im = Image.new("RGBA", (lw, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     rng = random.Random(31)
@@ -682,7 +759,7 @@ def ground_layer() -> Image.Image:
 
 @lru_cache(maxsize=None)
 def fore_layer() -> Image.Image:
-    lw = 4900
+    lw = 6900
     im = Image.new("RGBA", (lw, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     rng = random.Random(9)
@@ -862,6 +939,487 @@ def scene_b(tb: float) -> Image.Image:
 
 
 # ----------------------------------------------------------------------------
+# SHOT C: Wasen — Abdeckerei draußen vor dem Dorf (daxma, qazan, tonqal, qarğalar)
+# ----------------------------------------------------------------------------
+_C_WINDOWS: list[tuple[float, float, float]] = []
+_C_HUT_WINDOWS = [(256, 744, 322, 802), (486, 716, 528, 762)]
+C_CHIMNEY = (521.0, 498.0)
+C_FIRE_X = 930.0
+C_FIRE_Y = 884.0
+C_WENDE = (930.0, 764.0)
+
+
+def _crow(d, x, y, size, flap, col=(10, 13, 20, 255)):
+    w = size
+    wy = size * 0.62 * flap
+    lw = max(2, int(round(size * 0.30)))
+    d.line([(x - w, y - wy), (x, y + size * 0.10), (x + w, y - wy)], fill=col, width=lw, joint="curve")
+    d.ellipse((x - size * 0.28, y - size * 0.16, x + size * 0.28, y + size * 0.22), fill=col)
+
+
+_C_FLOCK = [
+    # cx, cy, rx, ry, speed, phase, size, dir
+    (1330, 330, 300, 84, 0.50, 0.3, 15, 1),
+    (1330, 330, 250, 70, 0.50, 2.5, 11, 1),
+    (1330, 330, 340, 100, 0.50, 4.4, 9, 1),
+    (1330, 330, 220, 60, 0.50, 5.6, 13, 1),
+    (880, 430, 190, 54, -0.42, 1.1, 10, -1),
+    (880, 430, 150, 40, -0.42, 3.9, 8, -1),
+]
+
+
+def _draw_flock(d, t, flock, cy_off=0.0):
+    for (cx, cy, rx, ry, sp, ph, sz, dr) in flock:
+        a = dr * sp * t + ph
+        x = cx + rx * math.cos(a)
+        y = cy + cy_off + ry * math.sin(a) + 6 * math.sin(t * 1.3 + ph * 2)
+        flap = 0.55 + 0.45 * math.sin(t * 7.2 + ph * 3.1)
+        _crow(d, x, y, sz, flap)
+
+
+@lru_cache(maxsize=None)
+def c_distant() -> Image.Image:
+    """Uzaq təpələr + sağda uzaqdakı kənd silueti (pəncərə işıqları _C_WINDOWS-də)."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for base, amp, col, k in ((690, 30, (17, 26, 42, 255), 1.0), (722, 22, (13, 21, 34, 255), 1.6)):
+        pts = [(x, base + amp * math.sin(x / 260 * k + 1.1 * k) + amp * 0.5 * math.sin(x / 105 * k + 0.4))
+               for x in range(0, W + 1, 24)]
+        d.polygon(pts + [(W, H), (0, H)], fill=col)
+    # sağda uzaq kənd təpəsi
+    d.polygon([(1080, 780), (1180, 716), (1330, 698), (1560, 692), (1760, 700), (W, 708), (W, 820), (1080, 820)],
+              fill=(12, 19, 31, 255))
+    rng = random.Random(77)
+    yb = 700
+    x = 1250
+    while x < W - 30:
+        w = rng.uniform(26, 52)
+        h = rng.uniform(16, 30)
+        roof = rng.uniform(12, 22)
+        col = (9, 14, 24, 255)
+        d.rectangle((x, yb - h, x + w, yb + 4), fill=col)
+        d.polygon([(x - 5, yb - h), (x + w + 5, yb - h), (x + w * 0.5, yb - h - roof)], fill=col)
+        if rng.random() < 0.78:
+            _C_WINDOWS.append((x + w * rng.uniform(0.3, 0.7), yb - h * 0.45, rng.uniform(0, 6.28)))
+        x += w + rng.uniform(5, 24)
+    tx = 1452
+    d.rectangle((tx, yb - 82, tx + 20, yb + 4), fill=(9, 14, 24, 255))
+    d.polygon([(tx - 3, yb - 82), (tx + 23, yb - 82), (tx + 10, yb - 122)], fill=(9, 14, 24, 255))
+    _C_WINDOWS.append((tx + 10, yb - 54, 2.0))
+    return im
+
+
+@lru_cache(maxsize=None)
+def c_treeline() -> Image.Image:
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rng = random.Random(303)
+    base = 778
+    col = (8, 12, 20, 255)
+
+    def branch(x, y, ang, ln, wd, depth):
+        x2 = x + math.cos(ang) * ln
+        y2 = y - math.sin(ang) * ln
+        d.line([(x, y), (x2, y2)], fill=col, width=max(1, int(wd)))
+        if depth <= 0 or ln < 12:
+            return
+        for j in range(2 if rng.random() < 0.75 else 3):
+            da = rng.uniform(0.30, 0.70) * (1 if j % 2 == 0 else -1)
+            branch(x2, y2, ang + da * 0.7, ln * rng.uniform(0.6, 0.78), wd * 0.62, depth - 1)
+
+    for tx in [60, 160, 610, 820, 1120, 1210, 1580, 1790, 1880]:
+        tx += rng.uniform(-28, 28)
+        th = rng.uniform(34, 54)
+        d.polygon([(tx - th * 0.5, base), (tx - 8, base - 150), (tx + 8, base - 150), (tx + th * 0.5, base)], fill=col)
+        branch(tx, base - 144, math.pi / 2 + rng.uniform(-0.15, 0.15), rng.uniform(58, 90), 9, 4)
+        branch(tx, base - 120, math.pi / 2 + rng.uniform(0.5, 0.85), rng.uniform(34, 54), 6, 3)
+    for _ in range(26):
+        bx = rng.uniform(0, W)
+        bh = rng.uniform(12, 30)
+        d.ellipse((bx - bh * 1.6, base - bh, bx + bh * 1.6, base + 14), fill=col)
+    return im
+
+
+@lru_cache(maxsize=None)
+def c_ground() -> Image.Image:
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    top = [(x, 784 + 6 * math.sin(x / 240) + 3 * math.sin(x / 71 + 0.8)) for x in range(0, W + 1, 24)]
+    d.polygon(top + [(W, H), (0, H)], fill=(12, 17, 28, 255))
+    # uzaq kənddən gələn yol
+    d.polygon([(1510, 790), (1600, 790), (1960, 1080), (950, 1080)], fill=(22, 31, 48, 255))
+    d.polygon([(1535, 792), (1578, 792), (1420, 1080), (1090, 1080)], fill=(30, 42, 62, 255))
+    rng = random.Random(55)
+    for _ in range(26):
+        gx = rng.uniform(0, W)
+        gy = rng.uniform(815, 1060)
+        gw = rng.uniform(40, 150)
+        d.ellipse((gx - gw, gy - gw * 0.10, gx + gw, gy + gw * 0.12), fill=(20, 28, 44, 110))
+    for _ in range(12):
+        gx = rng.uniform(60, 1180)
+        gy = rng.uniform(870, 1050)
+        gw = rng.uniform(50, 130)
+        d.ellipse((gx - gw, gy - gw * 0.09, gx + gw, gy + gw * 0.10), fill=(9, 13, 23, 150))
+    for _ in range(60):
+        gx = rng.uniform(0, W)
+        gy = rng.uniform(800, 900)
+        gh = rng.uniform(8, 22)
+        for _k in range(3):
+            d.line([(gx, gy), (gx + rng.uniform(-6, 6), gy - gh * rng.uniform(0.6, 1.0))], fill=(20, 28, 42, 220), width=2)
+    return im
+
+
+@lru_cache(maxsize=None)
+def c_props() -> Image.Image:
+    """Şindhütte + üçayaqda qazan + ocaq daşları + dəri çərçivəsi + çəlləklər/araba."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    wood = (10, 14, 24, 255)
+    # ---- daxma (Schindhütte) ----
+    wall = (15, 21, 35, 255)
+    d.polygon([(196, 892), (204, 664), (614, 644), (628, 888)], fill=wall)
+    for i in range(1, 12):
+        x = 204 + i * 34
+        y_top = 664 - i * 1.9
+        d.line([(x, y_top), (x + (i - 6) * 1.4, 890)], fill=(8, 12, 20, 235), width=3)
+    d.polygon([(140, 686), (232, 570), (668, 540), (654, 566), (612, 642), (204, 662)], fill=(7, 10, 18, 255))
+    d.line([(236, 572), (450, 556), (664, 542)], fill=(120, 146, 176, 185), width=4)
+    d.line([(146, 684), (204, 660), (612, 640)], fill=(30, 42, 62, 220), width=4)
+    # baca
+    d.rectangle((506, 504, 546, 588), fill=(11, 16, 27, 255))
+    d.rectangle((498, 496, 554, 514), fill=(14, 20, 33, 255))
+    d.line([(498, 497), (554, 497)], fill=(120, 146, 176, 170), width=3)
+    # qapı
+    d.polygon([(430, 892), (432, 764), (512, 760), (516, 890)], fill=(5, 7, 12, 255))
+    d.line([(432, 766), (512, 762)], fill=(34, 46, 66, 255), width=5)
+    # pəncərə çərçivələri (işıq dinamik gəlir)
+    for (x0, y0, x1, y1) in _C_HUT_WINDOWS:
+        d.rectangle((x0 - 6, y0 - 6, x1 + 6, y1 + 6), fill=wood)
+    # ---- qazan (Kessel) + üçayaq ----
+    iron = (12, 16, 26, 255)
+    d.line([(930, 918), (930, 640)], fill=(9, 12, 20, 255), width=11)
+    d.line([(756, 916), (930, 642)], fill=iron, width=12)
+    d.line([(1104, 916), (930, 642)], fill=iron, width=12)
+    d.line([(759, 914), (931, 650)], fill=(68, 88, 118, 130), width=2)
+    d.line([(1101, 914), (929, 650)], fill=(68, 88, 118, 130), width=2)
+    d.line([(930, 644), (930, 742)], fill=(16, 21, 33, 255), width=7)
+    d.ellipse((834, 748, 1026, 856), fill=(15, 19, 29, 255))
+    d.rectangle((838, 760, 1022, 800), fill=(15, 19, 29, 255))
+    d.ellipse((826, 734, 1034, 790), fill=(27, 33, 48, 255))
+    d.ellipse((844, 744, 1016, 780), fill=(48, 33, 20, 255))
+    d.arc((830, 737, 1030, 787), 185, 285, fill=(86, 110, 142, 170), width=3)
+    # ocaq daşları
+    rng = random.Random(8)
+    for k in range(11):
+        a = math.pi * (0.05 + 0.9 * k / 10)
+        sx = 930 - 150 * math.cos(a)
+        sy = 906 - 26 * math.sin(a)
+        r_ = rng.uniform(16, 26)
+        d.ellipse((sx - r_, sy - r_ * 0.72, sx + r_, sy + r_ * 0.72), fill=(17, 22, 34, 255))
+        d.arc((sx - r_, sy - r_ * 0.72, sx + r_, sy + r_ * 0.72), 190, 300, fill=(64, 82, 110, 120), width=2)
+    # odunlar
+    d.line([(858, 892), (996, 872)], fill=(20, 14, 10, 255), width=15)
+    d.line([(868, 872), (1002, 894)], fill=(16, 11, 8, 255), width=15)
+    # ---- dəri çərçivəsi (Rahmen) ----
+    d.line([(1242, 906), (1252, 636)], fill=(11, 15, 25, 255), width=13)
+    d.line([(1478, 894), (1468, 632)], fill=(11, 15, 25, 255), width=13)
+    d.line([(1248, 650), (1474, 646)], fill=(13, 18, 29, 255), width=12)
+    d.line([(1250, 646), (1472, 642)], fill=(72, 94, 124, 130), width=2)
+    # ---- çəlləklər + araba (sağ) ----
+    for (bx, bw, bh, by) in ((1606, 86, 108, 902), (1712, 70, 86, 900)):
+        d.rounded_rectangle((bx, by - bh, bx + bw, by), radius=10, fill=(11, 15, 25, 255))
+        d.line([(bx + 2, by - bh + 22), (bx + bw - 2, by - bh + 22)], fill=(24, 32, 48, 255), width=6)
+        d.line([(bx + 2, by - 24), (bx + bw - 2, by - 24)], fill=(24, 32, 48, 255), width=6)
+        d.line([(bx + 10, by - bh), (bx + 10, by)], fill=(34, 46, 66, 120), width=3)
+    wx, wy, wr = 1852, 884, 70
+    d.ellipse((wx - wr, wy - wr, wx + wr, wy + wr), outline=(11, 15, 25, 255), width=12)
+    for k in range(8):
+        a = k * math.pi / 4 + 0.25
+        d.line([(wx, wy), (wx + math.cos(a) * (wr - 8), wy + math.sin(a) * (wr - 8))], fill=(11, 15, 25, 255), width=6)
+    d.ellipse((wx - 14, wy - 14, wx + 14, wy + 14), fill=(11, 15, 25, 255))
+    return im
+
+
+def scene_c(tc: float) -> Image.Image:
+    img = sky_base().copy()
+    dsky = ImageDraw.Draw(img, "RGBA")
+    for (x, y, r, ph, sp, a) in _STARS:
+        tw = 0.55 + 0.45 * math.sin(tc * sp + ph)
+        dsky.ellipse((x - r, y - r, x + r, y + r), fill=(228, 236, 248, int(a * tw)))
+    # ay (solda)
+    ms = moon_spr()
+    _safe_composite(img, ms, 420 - ms.width // 2, 214 - ms.height // 2)
+    # buludlar
+    cb = cloud_band()
+    ox = int((tc * 7.0 + 420) % (cb.width - W))
+    img.alpha_composite(cb.crop((ox, 0, ox + W, cb.height)), (0, 96))
+    # uzaq təpələr + uzaqdakı kənd
+    img.alpha_composite(c_distant())
+    d = ImageDraw.Draw(img, "RGBA")
+    for (x, y, ph) in _C_WINDOWS:
+        fl = 0.72 + 0.28 * math.sin(tc * 4.6 + ph) * math.sin(tc * 1.4 + ph * 2.1)
+        d.rectangle((x - 3, y - 4, x + 3, y + 4), fill=(255, 196, 104, int(235 * fl)))
+    for (x, y, ph) in _C_WINDOWS[::3]:
+        glow_at(img, x, y, 34, 0.30, (255, 178, 78))
+    # ağac sırası, torpaq, duman
+    img.alpha_composite(c_treeline())
+    img.alpha_composite(c_ground())
+    fb = fog_band()
+    ox = int((tc * 18.0 + 200) % (fb.width - W))
+    img.alpha_composite(fb.crop((ox, 0, ox + W, fb.height)).resize((W, 220), Image.BILINEAR), (0, 700))
+    # daxma + qazan + çərçivə + çəlləklər
+    _safe_composite(img, c_props(), 0, 0)
+    # --- daxmanın pəncərələri + bacadan tüstü
+    for k, (x0, y0, x1, y1) in enumerate(_C_HUT_WINDOWS):
+        fl = 0.82 + 0.18 * math.sin(tc * 5.1 + k * 1.7) * math.sin(tc * 1.9 + k)
+        glow_at(img, (x0 + x1) / 2, (y0 + y1) / 2, 78, 0.32 * fl, (255, 170, 66))
+    d = ImageDraw.Draw(img, "RGBA")
+    for k, (x0, y0, x1, y1) in enumerate(_C_HUT_WINDOWS):
+        fl = 0.82 + 0.18 * math.sin(tc * 5.1 + k * 1.7) * math.sin(tc * 1.9 + k)
+        d.rectangle((x0, y0, x1, y1), fill=(255, 188, 96, int(232 * fl)))
+        d.line([((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1)], fill=(10, 14, 24, 255), width=5)
+        d.line([(x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)], fill=(10, 14, 24, 255), width=5)
+    sm = Image.new("RGBA", (W, 520), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(sm, "RGBA")
+    for k in range(14):
+        life = (tc * 0.26 + k / 14.0) % 1.0
+        yy = C_CHIMNEY[1] - 10 - life * 250
+        xx = C_CHIMNEY[0] + 34 * life + 18 * math.sin(life * 5.5 + tc * 0.5)
+        rr = 10 + life * 44
+        aa = int((1 - life) ** 1.5 * 64 * min(1.0, life * 8))
+        ds.ellipse((xx - rr, yy - rr, xx + rr, yy + rr), fill=(146, 168, 196, aa))
+    _safe_composite(img, sm.filter(ImageFilter.GaussianBlur(5)), 0, 0)
+    # --- ocaq alovu + qazan altı işıq
+    fl1 = 0.80 + 0.12 * math.sin(tc * 17.0) + 0.08 * math.sin(tc * 29.0 + 1.1)
+    glow_at(img, C_FIRE_X, C_FIRE_Y - 6, 250, 0.42 * fl1, (255, 150, 52))
+    glow_at(img, C_FIRE_X, C_FIRE_Y - 18, 120, 0.55 * fl1, (255, 178, 70))
+    d = ImageDraw.Draw(img, "RGBA")
+    for k in range(7):
+        ph = k * 1.31
+        bx = C_FIRE_X - 66 + k * 22 + 4 * math.sin(tc * 3.1 + ph)
+        hgt = 46 + 20 * math.sin(tc * 9.0 + ph) + 10 * math.sin(tc * 15.0 + ph * 2)
+        sway = 9 * math.sin(tc * 6.0 + ph * 1.7)
+        d.polygon([(bx - 12, 884), (bx + sway, 884 - hgt), (bx + 12, 884)], fill=(255, 150, 48, 205))
+        d.polygon([(bx - 6, 884), (bx + sway * 0.6, 884 - hgt * 0.62), (bx + 6, 884)], fill=(255, 214, 120, 215))
+    # qazanın içi (qaynar) + qabarcıqlar
+    d.ellipse((848, 748, 1012, 778), fill=(104, 64, 26, 255))
+    for k in range(9):
+        life = (tc * 0.85 + k * 0.113) % 1.0
+        bx = 878 + (k * 37 % 110) + 6 * math.sin(tc * 2.0 + k * 0.9)
+        by = 766 - life * 8
+        br = 2.5 + life * 6.5
+        if life < 0.82:
+            d.ellipse((bx - br, by - br * 0.7, bx + br, by + br * 0.7), outline=(255, 196, 104, 190), width=2)
+    # buxar
+    st = Image.new("RGBA", (W, 520), (0, 0, 0, 0))
+    dst = ImageDraw.Draw(st, "RGBA")
+    for k in range(22):
+        life = (tc * 0.36 + k / 22.0) % 1.0
+        yy = 762 - 30 - life * 300
+        xx = C_FIRE_X + 40 * math.sin(k * 2.1) * life + 26 * math.sin(life * 5.0 + k * 0.7 + tc * 0.6)
+        rr = 10 + life * 46
+        aa = int((1 - life) ** 1.4 * 70 * min(1.0, life * 8))
+        dst.ellipse((xx - rr, yy - rr, xx + rr, yy + rr), fill=(206, 218, 234, aa))
+    _safe_composite(img, st.filter(ImageFilter.GaussianBlur(7)), 0, 0)
+    # --- dəri çərçivədə yellənir
+    d = ImageDraw.Draw(img, "RGBA")
+    hide_top = [(1268, 656), (1330, 662), (1392, 652), (1454, 654)]
+    hide_bot = [(1450, 830), (1408, 812), (1374, 842), (1338, 814), (1304, 840), (1270, 820)]
+    shear = 10.0 * math.sin(tc * 1.5) + 4.0 * math.sin(tc * 2.7 + 1.0)
+
+    def _sh(p):
+        return (p[0] + shear * (p[1] - 650) / 190.0, p[1])
+
+    pts = [_sh(p) for p in hide_top] + [_sh(p) for p in hide_bot]
+    d.polygon(pts, fill=(38, 31, 30, 255))
+    d.line([_sh((1268, 656)), _sh((1268, 760)), _sh((1304, 840))], fill=(120, 146, 176, 110), width=3)
+    d.line([_sh((1268, 656)), _sh((1454, 654))], fill=(86, 108, 138, 150), width=3)
+    # --- qarğalar
+    _draw_flock(d, tc, _C_FLOCK, cy_off=-20)
+    # --- Abdecker qazanın yanında: dayanıb qarışdırır
+    pp = 0.27 + 0.012 * math.sin(tc * 1.1)
+    scale = 0.95
+    feet_y = 952.0
+    px = 742.0 + 2.0 * math.sin(tc * 0.8)
+    g = puppet_pose(pp, tc)
+    l_sx = px - 300 * scale + g["lantern"][0] * scale
+    l_sy = feet_y - GROUND_Y * scale + g["lantern"][1] * scale
+    fl = 0.86 + 0.10 * math.sin(tc * 23.0) + 0.06 * math.sin(tc * 37.0 + 1.3)
+    glow_at(img, l_sx, l_sy, 250 * (0.96 + 0.06 * fl), 0.46 * fl, (255, 170, 60))
+    glow_at(img, l_sx, l_sy, 92, 0.78 * fl, (255, 206, 120))
+    glow_at(img, l_sx, l_sy, 34, 0.94 * fl, (255, 240, 190))
+    hand_sx = px - 300 * scale + g["hand"][0] * scale
+    hand_sy = feet_y - GROUND_Y * scale + g["hand"][1] * scale
+    stir = tc * 2.1
+    tip_x = C_FIRE_X - 12 + 30 * math.sin(stir)
+    tip_y = C_WENDE[1] - 2 + 7 * math.sin(stir * 2.0)
+    pup = draw_puppet(pp, tc, scale=scale)
+    left = int(round(px - 300 * scale))
+    top = int(round(feet_y - GROUND_Y * scale + 2.5 * math.sin(tc * 1.6)))
+    _safe_composite(img, pup, left, top)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.line([(hand_sx, hand_sy), (tip_x, tip_y)], fill=(38, 27, 17, 255), width=9)
+    d.line([(hand_sx + 1, hand_sy - 2), (tip_x, tip_y - 2)], fill=(92, 66, 40, 150), width=2)
+    d.ellipse((tip_x - 7, tip_y - 7, tip_x + 7, tip_y + 7), fill=(30, 21, 13, 255))
+    # qığılcımlar
+    rng = np.random.default_rng(int(tc * 12) % 100000)
+
+    for _ in range(7):
+        sx = C_FIRE_X + rng.uniform(-60, 60)
+        sy = 876 - rng.uniform(0, 70)
+        rr = rng.uniform(1.2, 2.6)
+        d.ellipse((sx - rr, sy - rr, sx + rr, sy + rr), fill=(255, 208, 120, int(rng.uniform(140, 230))))
+    # --- qar
+    sf = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(sf, "RGBA")
+    for (x0, y0, vy, vx, r, a, ph) in _SNOW:
+        yy = (y0 + vy * tc) % (H + 20) - 10
+        xx = (x0 + vx * tc + 12 * math.sin(tc * 0.7 + ph)) % (W + 20) - 10
+        ds.ellipse((xx - r, yy - r, xx + r, yy + r), fill=(232, 238, 248, a))
+    img.alpha_composite(sf)
+    img.alpha_composite(vignette_spr())
+    # yüngül kamera hərəkəti
+    p = clamp01(tc / max(0.1, T_WIPE3[0] - C0))
+    img = camera_zoom(img, zoom=1.0 + 0.05 * ease_in_out(p), pan=(lerp(18, -18, p), 0))
+    return img
+
+
+# ----------------------------------------------------------------------------
+# SHOT D: Galgenberg — dar ağacı, yellənən kəndir, qarğalar, böyük ay
+# ----------------------------------------------------------------------------
+_D_CROWS = [
+    (520, 300, 260, 72, 0.55, 0.8, 13, 1),
+    (520, 300, 210, 58, 0.55, 2.9, 10, 1),
+    (1540, 360, 240, 66, -0.48, 1.6, 12, -1),
+    (1540, 360, 180, 48, -0.48, 4.0, 9, -1),
+]
+GALLOWS_X = 1060.0
+
+
+def _hill_y(x: float) -> float:
+    return 780 - 180 * math.exp(-((x - 1060) / 430.0) ** 2) - 26 * math.exp(-((x - 640) / 220.0) ** 2) + 9 * math.sin(x / 90)
+
+
+@lru_cache(maxsize=None)
+def d_hill() -> Image.Image:
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pts = [(x, _hill_y(x)) for x in range(0, W + 1, 20)]
+    d.polygon(pts + [(W, H), (0, H)], fill=(15, 21, 35, 255))
+    d.line(pts, fill=(104, 128, 160, 170), width=4)
+    d.line([(x, y + 5) for x, y in pts], fill=(24, 33, 50, 220), width=3)
+    pts2 = []
+    for x in range(0, W + 1, 24):
+        y = 910 - 130 * math.exp(-((x - 900) / 520.0) ** 2) + 10 * math.sin(x / 70 + 0.5)
+        pts2.append((x, y))
+    d.polygon(pts2 + [(W, H), (0, H)], fill=(9, 13, 22, 255))
+    d.line(pts2, fill=(52, 70, 98, 150), width=3)
+    rng = random.Random(21)
+    for _ in range(40):
+        gx = rng.uniform(0, W)
+        gy = rng.uniform(890, 1010)
+        gh = rng.uniform(12, 30)
+        for _k in range(3):
+            d.line([(gx, gy), (gx + rng.uniform(-8, 8), gy - gh * rng.uniform(0.6, 1.0))], fill=(7, 10, 17, 230), width=2)
+    return im
+
+
+@lru_cache(maxsize=None)
+def d_moon() -> Image.Image:
+    return spr_scaled(moon_spr(), 1.45)
+
+
+def scene_d(td: float) -> Image.Image:
+    img = sky_base().copy()
+    dsky = ImageDraw.Draw(img, "RGBA")
+    for (x, y, r, ph, sp, a) in _STARS:
+        tw = 0.55 + 0.45 * math.sin(td * sp + ph * 1.2)
+        dsky.ellipse((x - r, y - r, x + r, y + r), fill=(228, 236, 248, int(a * tw)))
+    # böyük ay təpənin arxasında
+    dm = d_moon()
+    _safe_composite(img, dm, 1240 - dm.width // 2, 330 - dm.height // 2)
+    glow_at(img, 1240, 330, 360, 0.30, (150, 182, 222))
+    cb = cloud_band()
+    ox = int((td * 9.0 + 80) % (cb.width - W))
+    img.alpha_composite(cb.crop((ox, 0, ox + W, cb.height)), (0, 150))
+    lay = hills_layer()
+    ox = int((td * 6.0 + 120) % (lay.width - W))
+    img.alpha_composite(lay.crop((ox, 0, ox + W, H)))
+    img.alpha_composite(d_hill())
+    d = ImageDraw.Draw(img, "RGBA")
+    # --- dar ağacı
+    wood = (6, 9, 15, 255)
+    gx = GALLOWS_X
+    top_y = 252.0
+    base_y = _hill_y(gx) + 12
+    d.polygon([(gx - 15, base_y), (gx - 11, top_y), (gx + 11, top_y), (gx + 15, base_y)], fill=wood)
+    d.polygon([(gx - 150, top_y - 6), (gx + 150, top_y - 6), (gx + 150, top_y + 20), (gx - 150, top_y + 20)], fill=wood)
+    d.polygon([(gx + 150, top_y - 10), (gx + 176, top_y + 2), (gx + 150, top_y + 24)], fill=wood)
+    d.line([(gx, top_y + 96), (gx + 106, top_y + 22)], fill=wood, width=15)
+    d.line([(gx, top_y + 80), (gx - 80, top_y + 20)], fill=wood, width=12)
+    d.line([(gx + 11, top_y + 3), (gx + 14, base_y)], fill=(104, 128, 160, 150), width=3)
+    d.line([(gx - 148, top_y - 4), (gx + 150, top_y - 4)], fill=(120, 146, 180, 165), width=3)
+    # --- yellənən kəndir + ilgək
+    piv_x, piv_y = gx + 58.0, top_y + 20.0
+    ang = 0.10 * math.sin(td * 1.35) + 0.035 * math.sin(td * 2.1 + 1.0)
+    rope_len = 196.0
+    ex, ey = piv_x + math.sin(ang) * rope_len, piv_y + math.cos(ang) * rope_len
+    rope_col = (176, 152, 110, 255)
+    d.line([(piv_x, piv_y), (ex, ey)], fill=rope_col, width=6)
+    d.line([(piv_x + 1, piv_y), (ex + 1, ey)], fill=(86, 74, 54, 200), width=2)
+    d.ellipse((ex - 9, ey - 8, ex + 9, ey + 10), fill=rope_col)
+    nx = ex + math.sin(ang) * 26
+    ny = ey + math.cos(ang) * 26
+    d.ellipse((nx - 22, ny - 26, nx + 22, ny + 28), outline=rope_col, width=8)
+    d.line([(ex, ey + 6), (nx + 2, ny - 22)], fill=rope_col, width=6)
+    # --- tirdə iki qarğa
+    for (bx, by, sz, ph) in ((gx - 92, top_y - 8, 22, 0.3), (gx + 112, top_y - 8, 20, 2.2)):
+        py = by - 2 * math.sin(td * 0.9 + ph)
+        d.ellipse((bx - sz * 0.82, py - sz * 0.52, bx + sz * 0.62, py + sz * 0.42), fill=(5, 8, 14, 255))
+        d.polygon([(bx - sz * 0.8, py - sz * 0.1), (bx - sz * 1.5, py + sz * 0.08), (bx - sz * 0.7, py + sz * 0.18)],
+                  fill=(5, 8, 14, 255))
+        hx = bx + sz * 0.62 + 2 * math.sin(td * 2.1 + ph)
+        hy = py - sz * 0.42 + 2.5 * math.sin(td * 1.7 + ph)
+        d.ellipse((hx - sz * 0.34, hy - sz * 0.32, hx + sz * 0.34, hy + sz * 0.32), fill=(5, 8, 14, 255))
+        d.polygon([(hx + sz * 0.28, hy - sz * 0.05), (hx + sz * 0.86, hy + sz * 0.10), (hx + sz * 0.24, hy + sz * 0.20)],
+                  fill=(5, 8, 14, 255))
+    # --- uçan qarğalar
+    _draw_flock(d, td, _D_CROWS, cy_off=0)
+    # --- Abdecker təpədə (solda, dar ağacına baxır)
+    pp = 0.27 + 0.010 * math.sin(td * 1.0 + 0.6)
+    scale = 0.88
+    px = 650.0
+    feet_y = _hill_y(px) + 16
+    g = puppet_pose(pp, td)
+    l_sx = px - 300 * scale + g["lantern"][0] * scale
+    l_sy = feet_y - GROUND_Y * scale + g["lantern"][1] * scale
+    fl = 0.86 + 0.10 * math.sin(td * 23.0) + 0.06 * math.sin(td * 37.0 + 1.3)
+    glow_at(img, l_sx, feet_y + 6, 210, 0.26 * fl, (255, 176, 70))
+    glow_at(img, l_sx, l_sy, 250 * (0.96 + 0.06 * fl), 0.48 * fl, (255, 170, 60))
+    glow_at(img, l_sx, l_sy, 92, 0.78 * fl, (255, 206, 120))
+    glow_at(img, l_sx, l_sy, 34, 0.94 * fl, (255, 240, 190))
+    pup = draw_puppet(pp, td, scale=scale)
+    left = int(round(px - 300 * scale))
+    top = int(round(feet_y - GROUND_Y * scale))
+    _safe_composite(img, pup, left, top)
+    # --- aşağı duman + qar + vinyetka
+    fb = fog_band()
+    ox = int((td * 22.0 + 500) % (fb.width - W))
+    img.alpha_composite(fb.crop((ox, 0, ox + W, fb.height)).resize((W, 200), Image.BILINEAR), (0, 780))
+    sf = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(sf, "RGBA")
+    for (x0, y0, vy, vx, r, a, ph) in _SNOW:
+        yy = (y0 + vy * td) % (H + 20) - 10
+        xx = (x0 + vx * td + 12 * math.sin(td * 0.7 + ph)) % (W + 20) - 10
+        ds.ellipse((xx - r, yy - r, xx + r, yy + r), fill=(232, 238, 248, a))
+    img.alpha_composite(sf)
+    img.alpha_composite(vignette_spr())
+    p = clamp01(td / max(0.1, T_WIPE4[0] - D0))
+    img = camera_zoom(img, zoom=1.0 + 0.075 * ease_in_out(p), pan=(lerp(24, -26, p), lerp(6, -10, p)))
+    return img
+
+
+# ----------------------------------------------------------------------------
 # subtitrlar
 # ----------------------------------------------------------------------------
 @lru_cache(maxsize=None)
@@ -873,9 +1431,14 @@ def draw_subtitle(img: Image.Image, parts, alpha: float) -> None:
     if alpha <= 0.01:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    f = _sub_font()
     text = "".join(t for t, _ in parts)
+    size = 46
+    f = font(F_SANS, size)
     total_w = d.textlength(text, font=f)
+    if total_w > W - 150:
+        size = max(30, int(size * (W - 150) / total_w))
+        f = font(F_SANS, size)
+        total_w = d.textlength(text, font=f)
     x = (W - total_w) / 2.0
     y = 1002
     for txt, col in parts:
@@ -925,27 +1488,38 @@ def paper_wipe(a: Image.Image, b: Image.Image, p: float) -> Image.Image:
 # ----------------------------------------------------------------------------
 # frame renderer
 # ----------------------------------------------------------------------------
+def _wipe(a: Image.Image, b: Image.Image, t: float, w: tuple) -> Image.Image:
+    p = ease_in_out(clamp01((t - w[0]) / (w[1] - w[0])))
+    return paper_wipe(a, b, p)
+
+
 def render_frame(t: float) -> Image.Image:
     if t < T_WIPE1[0] + 0.02:
         img = title_card(t, end_card=False)
     elif t < T_WIPE1[1]:
-        p = ease_in_out((t - T_WIPE1[0]) / (T_WIPE1[1] - T_WIPE1[0]))
-        img = paper_wipe(title_card(t, False), scene_b(t - B_TB0), p)
+        img = _wipe(title_card(t, False), scene_b(t - B0), t, T_WIPE1)
     elif t < T_WIPE2[0]:
-        img = scene_b(t - B_TB0)
+        img = scene_b(t - B0)
     elif t < T_WIPE2[1]:
-        p = ease_in_out((t - T_WIPE2[0]) / (T_WIPE2[1] - T_WIPE2[0]))
-        img = paper_wipe(scene_b(t - B_TB0), title_card(t - T_WIPE2[0], end_card=True), p)
+        img = _wipe(scene_b(t - B0), scene_c(t - C0), t, T_WIPE2)
+    elif t < T_WIPE3[0]:
+        img = scene_c(t - C0)
+    elif t < T_WIPE3[1]:
+        img = _wipe(scene_c(t - C0), scene_d(t - D0), t, T_WIPE3)
+    elif t < T_WIPE4[0]:
+        img = scene_d(t - D0)
+    elif t < T_WIPE4[1]:
+        img = _wipe(scene_d(t - D0), title_card(max(0.0, t - E0), end_card=True), t, T_WIPE4)
     else:
-        img = title_card(t - T_WIPE2[0], end_card=True)
+        img = title_card(t - E0, end_card=True)
 
     img = img.convert("RGBA")
     subtitles_at(t, img)
     # kağız taxılı (film grain)
     img = add_grain(img.convert("RGB").convert("RGBA"), 2.6, int(t * FPS))
     # son fade-out
-    if t > DUR - 0.55:
-        a = clamp01((DUR - t) / 0.55)
+    if t > DUR - FADE_OUT:
+        a = clamp01((DUR - t) / FADE_OUT)
         a = a * a * (3 - 2 * a)
         arr = np.asarray(img.convert("RGB"), np.float32) * a
         return Image.fromarray(arr.astype(np.uint8), "RGB")
@@ -985,14 +1559,16 @@ def build_audio(dur: float, tmp_wav: Path) -> None:
     drone_env = 0.55 + 0.45 * np.sin(2 * np.pi * 0.06 * t - 1.2)
     track += drone * drone_env * 0.030
 
-    # effektlər: başlıq zərbələri + kağız keçid vışşı
-    for (tt, gain) in ((2.12, 0.22), (4.50, 0.18), (T_WIPE2[0] + 0.55, 0.16)):
+    # effektlər: başlıq/səhnə zərbələri + kağız keçid vışşı
+    beats = ((1.62, 0.22), (3.00, 0.18), (T_WIPE2[0] + 0.28, 0.16), (T_WIPE3[0] + 0.28, 0.16),
+             (T_WIPE4[0] + 0.28, 0.16), (E0 + 0.58, 0.18), (E0 + 1.72, 0.18))
+    for (tt, gain) in beats:
         w = _thump(gain=gain)
         s = int(tt * SR)
         e = min(total, s + len(w))
         if e > s:
             track[s:e] += w[:e - s]
-    for (w0, w1) in (T_WIPE1, T_WIPE2):
+    for (w0, w1) in (T_WIPE1, T_WIPE2, T_WIPE3, T_WIPE4):
         a, b = int(w0 * SR), int(w1 * SR)
         n = b - a
         if n > 0:
@@ -1053,21 +1629,17 @@ def render_video(out_path: Path, max_frames: int | None = None, audio: bool = Tr
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="out/anim_testi_abdecker.mp4")
+    ap.add_argument("--out", default="out/vb001_abdecker_kurz.mp4")
     ap.add_argument("--stills", default="")
     ap.add_argument("--times", default="0.08,0.25,0.48,0.62,0.8,0.95")
     ap.add_argument("--max-frames", type=int, default=0)
     args = ap.parse_args()
-    for name, _ in VO_TIMES:
-        p = ASSETS / name
-        if p.exists():
-            VO_DUR[name] = probe_dur(p)
     if args.stills:
         od = Path(args.stills)
         od.mkdir(parents=True, exist_ok=True)
         for frac in [float(x) for x in args.times.split(",") if x.strip()]:
             t = frac * DUR
-            render_frame(t).save(od / f"anim_abdecker_{int(round(frac * 100)):03d}.jpg", quality=88)
+            render_frame(t).save(od / f"vb001_{int(round(frac * 100)):03d}.jpg", quality=88)
         print("stills ->", od)
         return 0
     render_video(Path(args.out), max_frames=args.max_frames or None)
