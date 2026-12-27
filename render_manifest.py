@@ -30,6 +30,7 @@ ANIM = HERE / "mechanism_anim.py"
 ALLOWED_PRESETS = {
     "neuron", "bars", "textcard", "ring", "timeline", "style_mafia", "style_crayon",
     "lab_collage", "lab_ui", "lab_gsap", "lab_noir", "lab_ink", "lab_haring", "lab_pixel", "lab_principles",
+    "lab_anim",
 }
 # stil testi presetləri: öz skriptləri ilə render olunur.
 # Dəyər: (skript adı, əlavə arqumentlər) və ya yalnız skript adı (köhnə format).
@@ -44,6 +45,7 @@ STYLE_SCRIPTS = {
     "lab_haring": ("style_lab.py", ["--style", "haring_pop"]),
     "lab_pixel": ("style_lab.py", ["--style", "pixel_ember"]),
     "lab_principles": ("style_lab.py", ["--style", "motion_principles"]),
+    "lab_anim": ("anim_lab.py", []),
 }
 # keys consumed by the runner, not passed to mechanism_anim.py
 RUNNER_KEYS = {"name", "preset"}
