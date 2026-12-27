@@ -1,0 +1,7 @@
+{
+  "episode": "anim_lab",
+  "defaults": {"size": "1920x1080", "fps": 30, "duration": 26.5},
+  "clips": [
+    { "name": "anim_testi_abdecker", "preset": "lab_anim" }
+  ]
+}
