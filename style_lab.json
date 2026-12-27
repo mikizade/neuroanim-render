@@ -1,0 +1,13 @@
+{
+  "episode": "style_lab",
+  "clips": [
+    { "name": "stil_C_collage_explainer", "preset": "lab_collage" },
+    { "name": "stil_D_ui_motion", "preset": "lab_ui" },
+    { "name": "stil_E_timeline_stagger", "preset": "lab_gsap" },
+    { "name": "stil_F_amber_noir", "preset": "lab_noir" },
+    { "name": "stil_G_minimal_ink", "preset": "lab_ink" },
+    { "name": "stil_H_haring_pop", "preset": "lab_haring" },
+    { "name": "stil_I_pixel_ember", "preset": "lab_pixel" },
+    { "name": "stil_J_motion_principles", "preset": "lab_principles" }
+  ]
+}

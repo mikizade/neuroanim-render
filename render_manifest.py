@@ -27,9 +27,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANIM = HERE / "mechanism_anim.py"
-ALLOWED_PRESETS = {"neuron", "bars", "textcard", "ring", "timeline", "style_mafia", "style_crayon"}
-# stil testi presetləri: öz skriptləri ilə render olunur (yalnız --out qəbul edir)
-STYLE_SCRIPTS = {"style_mafia": "style_mafia.py", "style_crayon": "style_crayon.py"}
+ALLOWED_PRESETS = {
+    "neuron", "bars", "textcard", "ring", "timeline", "style_mafia", "style_crayon",
+    "lab_collage", "lab_ui", "lab_gsap", "lab_noir", "lab_ink", "lab_haring", "lab_pixel", "lab_principles",
+}
+# stil testi presetləri: öz skriptləri ilə render olunur.
+# Dəyər: (skript adı, əlavə arqumentlər) və ya yalnız skript adı (köhnə format).
+STYLE_SCRIPTS = {
+    "style_mafia": ("style_mafia.py", []),
+    "style_crayon": ("style_crayon.py", []),
+    "lab_collage": ("style_lab.py", ["--style", "collage_explainer"]),
+    "lab_ui": ("style_lab.py", ["--style", "emil_ui"]),
+    "lab_gsap": ("style_lab.py", ["--style", "gsap_stagger"]),
+    "lab_noir": ("style_lab.py", ["--style", "stickman_noir"]),
+    "lab_ink": ("style_lab.py", ["--style", "ink_mindset"]),
+    "lab_haring": ("style_lab.py", ["--style", "haring_pop"]),
+    "lab_pixel": ("style_lab.py", ["--style", "pixel_ember"]),
+    "lab_principles": ("style_lab.py", ["--style", "motion_principles"]),
+}
 # keys consumed by the runner, not passed to mechanism_anim.py
 RUNNER_KEYS = {"name", "preset"}
 
@@ -49,7 +64,9 @@ def build_cmd(clip: dict, defaults: dict, out_dir: Path, manifest_fps=None) -> l
     if manifest_fps and "fps" not in clip and "fps" not in defaults:
         merged["fps"] = manifest_fps
     if preset in STYLE_SCRIPTS:
-        return [sys.executable, str(HERE / STYLE_SCRIPTS[preset]), "--out", str(out_dir / f"{name}.mp4")]
+        spec = STYLE_SCRIPTS[preset]
+        script, extra = (spec, []) if isinstance(spec, str) else spec
+        return [sys.executable, str(HERE / script), *extra, "--out", str(out_dir / f"{name}.mp4")]
     cmd = [sys.executable, str(ANIM), preset, "--out", str(out_dir / f"{name}.mp4")]
     for k, v in merged.items():
         if k in RUNNER_KEYS or v is None or v == "":
