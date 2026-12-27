@@ -1,0 +1,7 @@
+{
+  "episode": "vb001",
+  "defaults": {"size": "1920x1080", "fps": 30, "duration": 61.8},
+  "clips": [
+    { "name": "vb001_abdecker_kurz", "preset": "lab_anim" }
+  ]
+}
