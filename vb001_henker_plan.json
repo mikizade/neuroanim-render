@@ -93,7 +93,7 @@
   {
    "id": "ch08",
    "num": "08",
-   "title": "WAS BLEIBT + TIZER",
+   "title": "WAS BLEIBT + TEASER",
    "blocks": [
     19,
     20
@@ -715,7 +715,7 @@
    "id": 19,
    "chapter": "ch08",
    "chapter_num": "08",
-   "chapter_title": "WAS BLEIBT + TIZER",
+   "chapter_title": "WAS BLEIBT + TEASER",
    "title": "WAS BLEIBT",
    "bgs": [
     "bg_galgenberg"
@@ -743,8 +743,8 @@
    "id": 20,
    "chapter": "ch08",
    "chapter_num": "08",
-   "chapter_title": "WAS BLEIBT + TIZER",
-   "title": "TIZER: ABDECKER",
+   "chapter_title": "WAS BLEIBT + TEASER",
+   "title": "TEASER: ABDECKER",
    "bgs": [
     "bg_wasen"
    ],

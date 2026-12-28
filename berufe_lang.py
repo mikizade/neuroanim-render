@@ -174,8 +174,8 @@ class Scene:
             for s in b["sentences"]:
                 self.sentences.append(s)
         self._build_shots()
-        self._build_cards()
         self._build_labels()
+        self._build_cards()
 
     # -- shots ---------------------------------------------------------------
     def _shot_for(self, bg_id, cast_ids):
@@ -311,7 +311,13 @@ class Scene:
             else:
                 span = max(0.0, (bt1 - bt0) - dur - 0.6)
                 times = [bt0 + 0.6 + span * i / (n - 1) for i in range(n)]
+            # never draw a block display card on top of a chapter/title card
+            cc_spans = [(c["t0"], c["t1"]) for c in getattr(self, "chapter_cards", [])]
             for txt, tt in zip(cards, times):
+                tt = max(0.3, min(tt, self.duration - dur - 0.2))
+                for c0, c1 in cc_spans:
+                    if tt < c1 and tt + dur > c0:
+                        tt = c1 + 0.25
                 tt = max(0.3, min(tt, self.duration - dur - 0.2))
                 img = self._render_card(txt)
                 self.cards.append({"img": img, "t0": tt, "t1": tt + dur,
@@ -360,13 +366,16 @@ class Scene:
             seen.add(ch)
             c = plan_ch.get(ch, {"num": "00", "title": ""})
             txt = f"{c['num']} · {c['title']}"
+            brand = "V E R L O R E N E   B E R U F E"
             f1, f2 = _font("bold", 22), _font("bold", 28)
             tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-            w = int(max(tmp.textlength("VERLORENE BERUFE", font=f1), tmp.textlength(txt, font=f2))) + 20
-            img = Image.new("RGBA", (w, 78), (0, 0, 0, 0))
+            pad = 14
+            tw = int(max(tmp.textlength(brand, font=f1), tmp.textlength(txt, font=f2))) + 2 * pad
+            img = Image.new("RGBA", (tw, 82), (0, 0, 0, 0))
             d = ImageDraw.Draw(img)
-            d.text((0, 0), "V E R L O R E N E   B E R U F E", font=f1, fill=(245, 165, 36, 225))
-            d.text((0, 32), txt, font=f2, fill=(240, 233, 216, 225))
+            d.rounded_rectangle([0, 0, tw - 1, 81], radius=10, fill=(6, 8, 13, 110))
+            d.text((pad, 8), brand, font=f1, fill=(245, 165, 36, 235))
+            d.text((pad, 40), txt, font=f2, fill=(240, 233, 216, 240))
             self.labels.append({"img": img, "t0": t0, "chapter": ch})
             # opening card
             if ch == self.blocks[0]["chapter"]:
@@ -380,6 +389,7 @@ class Scene:
         w, h = 1500, 430
         img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
+        d.rounded_rectangle([0, 0, w - 1, h - 1], radius=22, fill=(8, 10, 16, 150))
         f1, f2, f3 = _font("bold", 40), _font("bold", 78), _font("reg", 34)
         d.text(((w - d.textlength("V E R L O R E N E   B E R U F E", font=f1)) / 2, 26),
                "V E R L O R E N E   B E R U F E", font=f1, fill=(245, 165, 36, 255))
@@ -783,6 +793,9 @@ def main() -> int:
         encode_segment(r, final, 1, 1)
         video_only = final
     else:
+        # build missing assets once in the parent before spawning workers (avoids 4 processes
+        # writing the same PNG files at the same time)
+        ensure_assets(assets_dir)
         procs = []
         for k in range(1, nseg + 1):
             p = out_dir / f"{name}_part{k:02d}.mp4"
