@@ -6,7 +6,7 @@ on:
       plan:
         description: "Render plan JSON in this repo"
         required: true
-        default: "plans/vb001_henker.json"
+        default: "vb001_henker_plan.json"
       name:
         description: "Output basename"
         required: true

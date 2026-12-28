@@ -1,0 +1,76 @@
+name: TTS Piper (open-source German voice + word timing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Render plan JSON in this repo"
+        required: true
+        default: "vb001_henker_plan.json"
+      voice:
+        description: "Piper German voice (empty = from plan)"
+        required: false
+        default: ""
+      length_scale:
+        description: "Phoneme length scale override (empty = from plan)"
+        required: false
+        default: ""
+      retention_days:
+        description: "Artifact retention (days)"
+        required: true
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tts-piper
+  cancel-in-progress: true
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Install piper-tts + onnx (phoneme alignments)
+        run: python3 -m pip install --quiet --disable-pip-version-check piper-tts onnx
+
+      - name: Synthesize narration + word timings (Piper)
+        run: |
+          EXTRA=""
+          if [ -n "${{ inputs.voice }}" ]; then EXTRA="$EXTRA --voice ${{ inputs.voice }}"; fi
+          if [ -n "${{ inputs.length_scale }}" ]; then EXTRA="$EXTRA --length-scale ${{ inputs.length_scale }}"; fi
+          python3 tts_piper.py --plan "${{ inputs.plan }}" --out out/vo $EXTRA
+          cat out/vo/summary.json
+
+      - name: Upload voice files
+        uses: actions/upload-artifact@v4
+        with:
+          name: vo-piper-${{ github.run_number }}
+          path: out/vo/
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Publish to vo branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B vo
+          rm -rf vo && mkdir -p vo
+          cp out/vo/* vo/ 2>/dev/null || true
+          git add -f vo
+          git commit -m "TTS Piper for run ${{ github.run_number }} (${{ inputs.plan }})" || true
+          git push -f origin vo
