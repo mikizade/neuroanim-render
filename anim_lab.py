@@ -17,6 +17,7 @@ Ssenari: episodes/vb001-abdecker/script_60s.md · faktlar: research/episodes/vb0
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import random
 import subprocess
@@ -56,24 +57,44 @@ COOL_RIM = (150, 186, 226)
 # ----------------------------------------------------------------------------
 # timeline (saniyə) — VO fayllarının ölçülmüş uzunluğundan avtomatik qurulur
 # ----------------------------------------------------------------------------
-# (fayl, başlıq, subtitle parçaları)  — 7 blok / 14 sətir
+# (fayl, başlıq, sətir mətni)  — 7 blok / 14 sətir
+# Sətir mətni ekranda göstərilir; söz-söz vaxtlar assets/vb001/vo_words.json-dan gəlir
+# (Edge TTS WordBoundary: [söz, offset, duration]).
 VO_LINES = [
-    ("vo01.mp3", "B1", [("Im Dorf nannte dich ", CREAM), ("niemand", AMBER_L), (" beim Namen.", CREAM)]),
-    ("vo02.mp3", "B1", [("Man nannte dich nur: den ", CREAM), ("Schinder.", AMBER_L)]),
-    ("vo03.mp3", "B2", [("Dein Vater war ", CREAM), ("Abdecker.", AMBER_L), (" Also warst auch du einer.", CREAM)]),
-    ("vo04.mp3", "B3", [("Die Bauern mussten dir ", CREAM), ("jedes tote Tier", AMBER_L), (" bringen.", CREAM)]),
-    ("vo05.mp3", "B3", [("Du zogst die Haut ab, kochtest das Fett zu ", CREAM), ("Lampentalg", AMBER_L)]),
-    ("vo06.mp3", "B3", [("und sammeltest Knochen für die ", CREAM), ("Seifensieder.", AMBER_L)]),
-    ("vo07.mp3", "B4", [("Arbeiten durftest du nur ", CREAM), ("draußen vor dem Dorf.", AMBER_L)]),
-    ("vo08.mp3", "B4", [("Wegen des Gestanks – und der Angst vor ", CREAM), ("Seuchen.", AMBER_L)]),
-    ("vo09.mp3", "B5", [("Bis ", CREAM), ("1817", AMBER_L), (" galt dein Beruf als anrüchig.", CREAM)]),
-    ("vo10.mp3", "B5", [("Du warst fast ", CREAM), ("ausgeschlossen.", AMBER_L)]),
-    ("vo11.mp3", "B5", [("Heiraten solltest du nur eine von ", CREAM), ("deinesgleichen.", AMBER_L)]),
-    ("vo12.mp3", "B6", [("Und das Verrückte: Der Henker des Dorfes war oft ", CREAM), ("derselbe Mann.", AMBER_L)]),
-    ("vo13.mp3", "B6", [("Denn von ein paar Hinrichtungen im Jahr konnte ", CREAM), ("niemand leben.", AMBER_L)]),
-    ("vo14.mp3", "B7", [("Das hier ist ", CREAM), ("dein Leben", AMBER_L), (" als Abdecker.", CREAM)]),
+    ("vo01.mp3", "B1", "Im Dorf nannte dich niemand beim Namen."),
+    ("vo02.mp3", "B1", "Man nannte dich nur: den Schinder."),
+    ("vo03.mp3", "B2", "Dein Vater war Abdecker. Also warst auch du einer."),
+    ("vo04.mp3", "B3", "Die Bauern mussten dir jedes tote Tier bringen."),
+    ("vo05.mp3", "B3", "Du zogst die Haut ab, kochtest das Fett zu Lampentalg"),
+    ("vo06.mp3", "B3", "und sammeltest Knochen für die Seifensieder."),
+    ("vo07.mp3", "B4", "Arbeiten durftest du nur draußen vor dem Dorf."),
+    ("vo08.mp3", "B4", "Wegen des Gestanks – und der Angst vor Seuchen."),
+    ("vo09.mp3", "B5", "Bis 1817 galt dein Beruf als anrüchig."),
+    ("vo10.mp3", "B5", "Du warst fast ausgeschlossen."),
+    ("vo11.mp3", "B5", "Heiraten solltest du nur eine von deinesgleichen."),
+    ("vo12.mp3", "B6", "Und das Verrückte: Der Henker des Dorfes war oft derselbe Mann."),
+    ("vo13.mp3", "B6", "Denn von ein paar Hinrichtungen im Jahr konnte niemand leben."),
+    ("vo14.mp3", "B7", "Das hier ist dein Leben als Abdecker."),
 ]
 BLOCKS = [[0, 1], [2], [3, 4, 5], [6, 7], [8, 9, 10], [11, 12], [13]]
+
+VO_WORDS_PATH = ASSETS / "vo_words.json"
+VO_WORDS: dict = json.loads(VO_WORDS_PATH.read_text(encoding="utf-8")) if VO_WORDS_PATH.exists() else {}
+
+
+def _word_spans(text: str, words) -> list[tuple[float, float, int]]:
+    """Sətir mətnində hər sözün (offset, duration, başlanğıc simvol indeksi)."""
+    spans = []
+    cur = 0
+    for w, off, dur in words:
+        i = text.find(w, cur)
+        if i < 0:
+            i = text.lower().find(w.lower(), cur)
+        if i < 0:
+            i = cur
+        spans.append((float(off), float(dur), i))
+        cur = i + len(w)
+    return spans
 
 TITLE_END = 3.40
 WIPE_W = 0.55
@@ -92,7 +113,9 @@ for _n, _, _ in VO_LINES:
 
 def _build_schedule():
     vo_times: list[tuple[str, float]] = []
-    subs: list[tuple[float, float, list]] = []
+    # sub: (görünmə başlanğıcı, bitiş, sətir mətni, söz vaxtları [(offset, dur, char_idx)],
+    #       sətrin səsdə başlama vaxtı)
+    subs: list[tuple[float, float, str, list, float]] = []
     starts: dict[int, float] = {}
     ends: dict[int, float] = {}
 
@@ -100,10 +123,11 @@ def _build_schedule():
         t = t0
         blk = BLOCKS[bi]
         for k, li in enumerate(blk):
-            name, _tag, parts = VO_LINES[li]
+            name, _tag, text = VO_LINES[li]
             d = VO_DUR[name]
             vo_times.append((name, round(t, 3)))
-            subs.append((t - 0.08, t + d + 0.16, parts))
+            spans = _word_spans(text, VO_WORDS.get(name, []))
+            subs.append((t - 0.08, t + d + 0.16, text, spans, t))
             t += d
             if k < len(blk) - 1:
                 t += INNER_GAP
@@ -1427,11 +1451,42 @@ def _sub_font() -> ImageFont.FreeTypeFont:
     return font(F_SANS, 46)
 
 
-def draw_subtitle(img: Image.Image, parts, alpha: float) -> None:
+SUB_CUR = AMBER_RIM          # hazırda deyilən söz — parlaq amber
+SUB_DONE = AMBER             # artıq deyilmiş sözlər — brend amberi
+SUB_TODO = CREAM             # hələ deyilməmiş sözlər — kağız rəngi
+
+
+def _karaoke_colors(text: str, spans, t_line: float, t: float):
+    """Sətri hissələrə bölür: (mətn, rəng). Cari söz danışıldıqca amber dolur."""
+    n = len(text)
+    if not spans:
+        return [(text, SUB_TODO)]
+    # hansı söz hazırda oxunur: başlanğıcı keçmiş sonuncu söz
+    cur_i = -1
+    for i, (off, _dur, _ci) in enumerate(spans):
+        if t_line + off <= t:
+            cur_i = i
+    segs = []
+    for i, (_off, _dur, ci) in enumerate(spans):
+        seg_end = spans[i + 1][2] if i + 1 < len(spans) else n
+        if ci >= seg_end:
+            continue
+        if i < cur_i:
+            col = SUB_DONE
+        elif i == cur_i:
+            col = SUB_CUR
+        else:
+            col = SUB_TODO
+        segs.append((text[ci:seg_end], col))
+    if spans[0][2] > 0:
+        segs.insert(0, (text[:spans[0][2]], SUB_TODO if cur_i < 0 else SUB_DONE))
+    return segs
+
+
+def draw_subtitle(img: Image.Image, text: str, spans, t_line: float, t: float, alpha: float) -> None:
     if alpha <= 0.01:
         return
     d = ImageDraw.Draw(img, "RGBA")
-    text = "".join(t for t, _ in parts)
     size = 46
     f = font(F_SANS, size)
     total_w = d.textlength(text, font=f)
@@ -1441,17 +1496,17 @@ def draw_subtitle(img: Image.Image, parts, alpha: float) -> None:
         total_w = d.textlength(text, font=f)
     x = (W - total_w) / 2.0
     y = 1002
-    for txt, col in parts:
+    for txt, col in _karaoke_colors(text, spans, t_line, t):
         d.text((x, y), txt, font=f, fill=(col[0], col[1], col[2], int(255 * alpha)),
                stroke_width=5, stroke_fill=(6, 8, 13, int(235 * alpha)))
         x += d.textlength(txt, font=f)
 
 
 def subtitles_at(t: float, img: Image.Image) -> None:
-    for (t0, t1, parts) in SUBS:
+    for (t0, t1, text, spans, t_line) in SUBS:
         if t0 - 0.10 <= t <= t1 + 0.12:
             a = clamp01((t - (t0 - 0.10)) / 0.16) * clamp01(((t1 + 0.12) - t) / 0.16)
-            draw_subtitle(img, parts, a)
+            draw_subtitle(img, text, spans, t_line, t, a)
 
 
 # ----------------------------------------------------------------------------
