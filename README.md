@@ -156,8 +156,8 @@ Tam **GitHub Actions-də**: Piper TTS (səs + fonem alignment), 1080p30 kod rend
 | `.github/workflows/render-vb001.yml` | TTS → timing QA → render → QA stills → summary → artifact → Release (`vb001-henker`) |
 | `.github/workflows/publish-vb001.yml` | İstənilən render run-ının artifact-indən Release yaradır (`run_id`, `tag`) |
 
-**Subtitr qaydası:** eyni anda maksimum 1 cümlə; görünmə pəncərələri ciddi ayrıdır (`v1 ≤ növbəti v0 − 0.04`, `Subtitles.__init__` assert); ≤2 sətir, şrift 54→38 px avtomatik kiçilir. Sözlər `#F5A524` (deyilib) / `#FFB24E` (cari) / `#F0E9D8` (deyilməyib).
+**Subtitr qaydası:** eyni anda maksimum 1 cümlə; görünmə pəncərələri ciddi ayrıdır (`v1 ≤ növbəti t0 − 0.04`, əlavə klamp `v0 ≥ prev_v1 + 0.02`; `Subtitles.__init__` pozuntuda `SystemExit`); şrift 54→38 px aralığında ≤2 sətirə sığdırılır, sığmayanda 36 px-ə enir (final epizodda 6 cümlə 36 px, 2 cümlə 3 sətir — toqquşma yox). Sözlər `#F5A524` (deyilib) / `#FFB24E` (cari) / `#F0E9D8` (deyilməyib).
 
-**QA sabitləri (2026-12-28, `ubuntu-latest` 4 vCPU):** TTS 6 dəq 22 s · render 9 dəq 16 s (4 seqment) · QA stills 15 s · video 23:50, 227 MB (crf 20, `veryfast`), audio mean −20.1 dB / max −3.7 dB. Kapitallar: 1 cümlə alignment fallback (token vaxtları yenə monotonik), cümlə toqquşması 0.
+**QA sabitləri — final run #2 (2026-12-28, `ubuntu-latest` 4 vCPU):** TTS 7 dəq 49 s · render 11 dəq 18 s (4 seqment) · QA stills 18 s · video **23:49, 225.6 MB** (crf 20, `veryfast`), audio mean −20.2 dB / max −3.9 dB. 1 cümlə alignment fallback (b03; token vaxtları yenə monotonik), cümlə toqquşması 0, subtitr pəncərə pozuntusu 0. (Run #1: TTS 6:22 · render 9:16 · 23:50, 227 MB, −20.1/−3.7 dB — köhnə.)
 
 **Ssenari/plan mənbəyi (lokal repo):** `episodes/vb001-henker/script.md` → `tools/berufe_plan.py` → plan; `tools/berufe_lint.py` (istinadlar, cümlə uzunluğu, registry uyğunluğu); personaj/yaş/məkan cədvəli `episodes/vb001-henker/cast_locations.md`; Telegram arxivi dərsləri `research/competitors/2026-12-28-telegram-dersler.md`.
