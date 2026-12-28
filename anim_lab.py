@@ -83,16 +83,23 @@ VO_WORDS: dict = json.loads(VO_WORDS_PATH.read_text(encoding="utf-8")) if VO_WOR
 
 
 def _word_spans(text: str, words) -> list[tuple[float, float, int]]:
-    """Sətir mətnində hər sözün (offset, duration, başlanğıc simvol indeksi)."""
+    """Sətir mətnində hər sözün (offset, duration, başlanğıc simvol indeksi).
+
+    Vaxtlar monotonlaşdırılır: heç bir söz əvvəlkinin başlanğıcından tez başlamır.
+    """
     spans = []
     cur = 0
+    prev = 0.0
     for w, off, dur in words:
         i = text.find(w, cur)
         if i < 0:
             i = text.lower().find(w.lower(), cur)
         if i < 0:
             i = cur
-        spans.append((float(off), float(dur), i))
+        off = max(float(off), prev)
+        dur = max(0.0, float(dur))
+        prev = off
+        spans.append((off, dur, i))
         cur = i + len(w)
     return spans
 
@@ -1502,11 +1509,41 @@ def draw_subtitle(img: Image.Image, text: str, spans, t_line: float, t: float, a
         x += d.textlength(txt, font=f)
 
 
+def _build_sub_windows():
+    """Hər cümlə üçün QEYRİ-ÜSTÜSTƏ pəncərə: növbəti cümlə başlamazdan ən azı 0.05 s əvvəl bitir."""
+    order = sorted(SUBS, key=lambda s: s[0])
+    wins = []
+    for i, (t0, t1, text, spans, t_line) in enumerate(order):
+        a0 = max(0.0, t0 - 0.10)
+        if i + 1 < len(order):
+            nxt = max(0.0, order[i + 1][0] - 0.10)
+        else:
+            nxt = 1e9
+        a1 = min(t1 + 0.12, nxt - 0.05)
+        if a1 <= a0:
+            a1 = max(a0 + 0.01, min(t1, nxt - 0.01))
+        wins.append((a0, a1, text, spans, t_line))
+    return wins
+
+
+SUB_WINDOWS = _build_sub_windows()
+
+
 def subtitles_at(t: float, img: Image.Image) -> None:
-    for (t0, t1, text, spans, t_line) in SUBS:
-        if t0 - 0.10 <= t <= t1 + 0.12:
-            a = clamp01((t - (t0 - 0.10)) / 0.16) * clamp01(((t1 + 0.12) - t) / 0.16)
-            draw_subtitle(img, text, spans, t_line, t, a)
+    """Ekranda ən çoxu BİR subtitr sətri — üst-üstə düşmə mümkün deyil."""
+    active = None
+    for (a0, a1, text, spans, t_line) in SUB_WINDOWS:
+        if a0 <= t <= a1:
+            active = (a0, a1, text, spans, t_line)
+            break
+    if active is None:
+        return
+    a0, a1, text, spans, t_line = active
+    fade_in = clamp01((t - a0) / 0.10)
+    fade_out = clamp01((a1 - t) / 0.10)
+    a = min(fade_in, fade_out)
+    if a > 0.01:
+        draw_subtitle(img, text, spans, t_line, t, a)
 
 
 # ----------------------------------------------------------------------------
