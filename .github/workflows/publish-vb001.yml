@@ -1,0 +1,53 @@
+name: Publish VB001 render release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Render workflow run ID to publish"
+        required: true
+      tag:
+        description: "Release tag"
+        required: true
+        default: "vb001-henker"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download render artifact from run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vb001-henker-*
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.run_id }}
+          path: dist
+
+      - name: Locate files
+        run: |
+          find dist -type f | head -60
+          mkdir -p pub
+          MP4=$(find dist -name "*.mp4" | head -1)
+          cp "$MP4" pub/vb001_henker.mp4
+          cp "$(find dist -name 'words.json' | head -1)" pub/words.json
+          cp "$(find dist -name 'summary.json' | head -1)" pub/summary.json
+          MP3=$(find dist -name "*_full.mp3" | head -1)
+          if [ -n "$MP3" ]; then cp "$MP3" pub/vb001_full.mp3; fi
+          ls -la pub
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "VB001 Henker / Scharfrichter — Render" \
+              --notes "Piper TTS (de_DE-thorsten-high) + phoneme word timing + 1080p30 code render. Source run: ${{ inputs.run_id }}"
+          gh release upload "$TAG" pub/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY"

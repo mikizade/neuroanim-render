@@ -154,3 +154,17 @@ jobs:
           git add -f renders/vb001
           git commit -m "VB001 Henker render (run ${{ github.run_number }})" || true
           git push -f origin renders
+
+      - name: Publish GitHub Release (video + audio + timing, public download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: vb001-henker
+        run: |
+          mkdir -p pub
+          cp "out/${{ inputs.name }}.mp4" pub/vb001_henker.mp4
+          cp out/vo/summary.json out/vo/words.json pub/
+          cp out/vo/*_full.mp3 pub/vb001_full.mp3 2>/dev/null || true
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "VB001 Henker / Scharfrichter — Render" \
+              --notes "Piper TTS (de_DE-thorsten-high) + phoneme word timing + 1080p30 code render."
+          gh release upload "$TAG" pub/* --clobber
