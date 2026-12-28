@@ -1,0 +1,770 @@
+{
+ "episode": "vb001",
+ "series": "VERLORENE BERUFE",
+ "title": "Du hättest im Mittelalter kein Henker sein wollen",
+ "subtitle": "HENKER / SCHARFRICHTER",
+ "voice": {
+  "voice": "de_DE-thorsten-high",
+  "length_scale": 1.82,
+  "sentence_silence": 0.0
+ },
+ "gaps": {
+  "lead_in": 1.0,
+  "sentence": 0.22,
+  "block": 0.8,
+  "chapter": 1.3,
+  "tail": 2.6
+ },
+ "chapters": [
+  {
+   "id": "ch00",
+   "num": "00",
+   "title": "KALTSTART (Hook)",
+   "blocks": [
+    1
+   ]
+  },
+  {
+   "id": "ch01",
+   "num": "01",
+   "title": "DIE GEBURT",
+   "blocks": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "ch02",
+   "num": "02",
+   "title": "DIE KINDHEIT",
+   "blocks": [
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "ch03",
+   "num": "03",
+   "title": "DIE LEHRE",
+   "blocks": [
+    8,
+    9
+   ]
+  },
+  {
+   "id": "ch04",
+   "num": "04",
+   "title": "DIE ARBEIT",
+   "blocks": [
+    10,
+    11
+   ]
+  },
+  {
+   "id": "ch05",
+   "num": "05",
+   "title": "DIE GESELLSCHAFT",
+   "blocks": [
+    12,
+    13
+   ]
+  },
+  {
+   "id": "ch06",
+   "num": "06",
+   "title": "DIE RICHTSTÄTTE",
+   "blocks": [
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "ch07",
+   "num": "07",
+   "title": "DAS ENDE",
+   "blocks": [
+    17,
+    18
+   ]
+  },
+  {
+   "id": "ch08",
+   "num": "08",
+   "title": "WAS BLEIBT + TIZER",
+   "blocks": [
+    19,
+    20
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": 1,
+   "chapter": "ch00",
+   "chapter_num": "00",
+   "chapter_title": "KALTSTART (Hook)",
+   "title": "KALTSTART",
+   "bgs": [
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker",
+    "henker_beil"
+   ],
+   "cards": [
+    "1276 AUGSBURG",
+    "MEISTER HANS",
+    "FREIMANN"
+   ],
+   "fx": "ay işığı, qar dənələri, yavaş zoom",
+   "sentences": [
+    "Im Jahr 1276 schreibt eine Stadt zum ersten Mal einen Beruf in ihr Gesetzbuch, den es vorher nicht gab.",
+    "Die Stadt heißt Augsburg. Der Beruf heißt: Scharfrichter.",
+    "Ein Mann, der für die Stadt den Kopf abschlägt.",
+    "Die Stadt braucht diesen Mann. Sie bezahlt ihn. Und sie tut alles, damit niemand ihn berührt.",
+    "Denn das ist die erste Regel dieses Lebens: Je unentbehrlicher du bist, desto weniger darfst du dich den Menschen nähern.",
+    "Die Stadt braucht jemanden, der die schmutzige Arbeit tut. Und sie will diesen Jemand nicht in ihrer Mitte haben.",
+    "Also erschafft sie ein Amt, das für sie handelt — und einen Menschen, den sie dafür verstößt.",
+    "Wer in seiner Familie geboren wird, ist ein Leben lang gezeichnet — bevor er irgendetwas getan hat.",
+    "Man nennt ihn nicht beim Namen. Man nennt ihn Meister Hans. Oder Freimann.",
+    "Und wenn dein Vater dieses Amt hat, dann ist es beinahe sicher, dass du es eines Tages übernimmst — ob du willst oder nicht.",
+    "Das hier ist dein Leben als Henker."
+   ]
+  },
+  {
+   "id": 2,
+   "chapter": "ch01",
+   "chapter_num": "01",
+   "chapter_title": "DIE GEBURT",
+   "title": "DAS AMT",
+   "bgs": [
+    "bg_amt_stube",
+    "bg_galgenberg",
+    "bg_dorf_nacht"
+   ],
+   "cast": [
+    "schultheiss",
+    "buettel"
+   ],
+   "cards": [],
+   "fx": "şam işığı titrəməsi, kağız qatlanması",
+   "sentences": [
+    "Bevor es Scharfrichter gab, sprach und vollstreckte der Richter das Urteil selbst — oft der jüngste im Gericht, oder der Kläger.",
+    "Erst als die Strafjustiz im 13. Jahrhundert zu einem Beruf wurde, entstand auch dein Amt.",
+    "Von nun an gibt es in jeder Stadt einen Mann, der für das Gericht tötet.",
+    "Und es dauert nicht lange, bis dieser Mann nicht mehr dazugehören darf.",
+    "Du wirst in dieses Amt hineingeboren."
+   ]
+  },
+  {
+   "id": 3,
+   "chapter": "ch01",
+   "chapter_num": "01",
+   "chapter_title": "DIE GEBURT",
+   "title": "DIE GEBURT",
+   "bgs": [
+    "bg_dorf_nacht",
+    "bg_kirche"
+   ],
+   "cast": [
+    "henker_vater",
+    "henker_frau",
+    "pfarrer",
+    "kind"
+   ],
+   "cards": [
+    "un-ehr-lich"
+   ],
+   "fx": "kilsə pəncərə işığı, pəncərə titrəməsi",
+   "sentences": [
+    "Du wirst außerhalb der Stadt geboren. Euer Haus steht vor den Mauern, dort, wo die Häuser der ehrbaren Leute enden.",
+    "Dein Vater ist Scharfrichter. In den Akten heißt er Nachrichter oder Carnifex.",
+    "Noch bevor du einen Namen hast, hat die Stadt entschieden, was du bist.",
+    "Denn dein Vater ist unehrlich. Nicht du. Aber der Makel hängt an der ganzen Familie, und er wird weitergegeben.",
+    "Es ist schwer, für dich einen Taufpaten zu finden.",
+    "Denn wer dich hält, wer dich segnet, wer neben dir steht — der wird selbst davon berührt.",
+    "Ein Patenamt war eine soziale Verbindung. Und diese Verbindung wollte man mit euch nicht eingehen.",
+    "Kontakte zum Scharfrichter machten ehrliche Leute unehrlich.",
+    "Das Wort dafür heißt: unehrlich.",
+    "Es bedeutet nicht betrügerisch. Es bedeutet: ehrlos. Ohne Ehre.",
+    "Du wirst nie gefragt, ob du dieses Leben willst."
+   ]
+  },
+  {
+   "id": 4,
+   "chapter": "ch01",
+   "chapter_num": "01",
+   "chapter_title": "DIE GEBURT",
+   "title": "DAS ERBE",
+   "bgs": [
+    "bg_hof",
+    "bg_dorf_morgen"
+   ],
+   "cast": [
+    "henker_junge",
+    "henker_tochter",
+    "kind",
+    "bauer"
+   ],
+   "cards": [],
+   "fx": "uşaq kölgələri, şüşə xətti",
+   "sentences": [
+    "Du wächst schnell auf, und du lernst zwei Dinge.",
+    "Erstens: Du wirst arbeiten wie dein Vater.",
+    "Zweitens: Du gehörst nicht dazu.",
+    "Die Söhne der Scharfrichter haben praktisch keinen anderen Berufsweg.",
+    "Nicht, weil sie nicht wollten. Sondern weil man sie nicht lässt.",
+    "Für deine Schwestern ist es noch schwerer.",
+    "Sie dürfen nur in diesen Kreisen heiraten — oder sie verdienen ihr Brot mit Dingen, die halb verrufen sind.",
+    "Wahrsagen. Liebeszauber. Schadenzauber. Kräuter und Naturheilkunde.",
+    "Und trotzdem gibt es in deiner Familie Momente, in denen die Welt in Ordnung ist.",
+    "Wenn der Vater abends heimkommt und die Tür hinter ihm zufällt, bist du nicht der Sohn des Henkers.",
+    "Dann bist du einfach sein Kind."
+   ]
+  },
+  {
+   "id": 5,
+   "chapter": "ch02",
+   "chapter_num": "02",
+   "chapter_title": "DIE KINDHEIT",
+   "title": "DIE ANDEREN",
+   "bgs": [
+    "bg_markt"
+   ],
+   "cast": [
+    "henker_junge",
+    "bauer",
+    "baeuerin",
+    "kind",
+    "buettel"
+   ],
+   "cards": [],
+   "fx": "izdiham salınımı, toz zərrələri",
+   "sentences": [
+    "Du bist nicht der Einzige, der so lebt.",
+    "Neben dir stehen die Schäfer, die Müller, die Türmer, die Bader, die Leineweber.",
+    "Die Fahrenden: Lumpensammler, Spielleute, Kesselflicker, Hausierer.",
+    "Und die, deren Hände mit Schmutz, Strafe und Tod zu tun haben: Gassenkehrer, Büttel, Köhler, Abdecker, Totengräber.",
+    "Und du.",
+    "Die Ehrlichen haben für euch alle ein Wort: unehrlich.",
+    "Und doch ist die Angst vor dir größer als der Hass.",
+    "Wenn du auf die Straße trittst, weichen die Erwachsenen zurück.",
+    "Nicht, weil du stark bist. Sondern weil sie glauben, dass deine Nähe sie beschmutzt."
+   ]
+  },
+  {
+   "id": 6,
+   "chapter": "ch02",
+   "chapter_num": "02",
+   "chapter_title": "DIE KINDHEIT",
+   "title": "DIE VERBOTE",
+   "bgs": [
+    "bg_kirche",
+    "bg_markt",
+    "bg_wald"
+   ],
+   "cast": [
+    "henker_vater",
+    "pfarrer",
+    "schultheiss",
+    "buettel"
+   ],
+   "cards": [],
+   "fx": "kilsə işıq şüaları, tüstü, qurd kölgəsi (2D silhouette)",
+   "sentences": [
+    "In der Kirche sitzt du an dem Platz, der für euch bestimmt ist: gesondert, für alle sichtbar.",
+    "Im Wirtshaus ist es genauso. Für den Scharfrichter steht ein eigener Tisch bereit.",
+    "Die Handwerker in der Stadt dürfen mit dir nicht trinken. Die Zunft verbietet es ihnen.",
+    "Selbst die Jagd ist dir verboten — außer auf Wölfe.",
+    "Du wächst also auf mit einer Landkarte, die dir zeigt, wo du stehen darfst und wo nicht.",
+    "Und mit einer Frage, die dich nie mehr verlässt.",
+    "Wenn ich schon verdammt bin, warum braucht mich die Stadt dann so sehr?"
+   ]
+  },
+  {
+   "id": 7,
+   "chapter": "ch02",
+   "chapter_num": "02",
+   "chapter_title": "DIE KINDHEIT",
+   "title": "DIE EHRE",
+   "bgs": [
+    "bg_amt_stube"
+   ],
+   "cast": [
+    "henker_junge"
+   ],
+   "cards": [
+    "Ehre",
+    "Infamie"
+   ],
+   "fx": "tərəzi animasiyası, toz",
+   "sentences": [
+    "In dieser Zeit ist die Ehre kein Gefühl. Sie ist ein Besitz.",
+    "Wer einen unbescholtenen Leumund hat, hat Kredit, Arbeit und Vertrauen.",
+    "Wer sie verliert, verliert seinen Status — und wird ausgegrenzt.",
+    "Man nennt das Infamie.",
+    "Und in dieser Rechnung bist du kein Zufall.",
+    "Du bist der Beweis, wie wichtig Ehre ist: weil man an dir zeigt, was passiert, wenn man keine hat."
+   ]
+  },
+  {
+   "id": 8,
+   "chapter": "ch03",
+   "chapter_num": "03",
+   "chapter_title": "DIE LEHRE",
+   "title": "DER MEISTER",
+   "bgs": [
+    "bg_schinderhuette",
+    "bg_amt_stube",
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker_vater",
+    "henker_junge",
+    "gefangener",
+    "schultheiss"
+   ],
+   "cards": [],
+   "fx": "şam titrəməsi, toz, addım səsi",
+   "sentences": [
+    "Früh beginnt deine Lehre.",
+    "Dein Vater lehrt dich, was er selbst von seinem Vater gelernt hat.",
+    "Und wenn er will, schickt er dich zu einem anderen Meister, damit du dort lernst, was er dir nicht beibringen kann.",
+    "Deine Ausbildung ist ein Handwerk — mit drei Fächern.",
+    "Das erste Fach ist die Folter.",
+    "Du lernst, wie man einem Angeklagten ein Geständnis entlockt. Nicht nach Gutdünken, sondern nach den Regeln, die das Gericht vorschreibt.",
+    "Das zweite Fach ist die Medizin.",
+    "Du musst beurteilen können, was ein Körper aushält, ohne zu sterben.",
+    "Denn wenn der Angeklagte stirbt, bevor er gesteht, ist der Prozess gescheitert — und du hast ihn ruiniert.",
+    "Das dritte Fach ist die Hinrichtung.",
+    "Du lernst, den Spruch des Gerichts fehlerfrei zu vollstrecken.",
+    "Wie die Handwerker in der Stadt gehst du auf die Wanderschaft und kehrst bei fremden Meistern ein.",
+    "Jeder fremde Meister, bei dem du arbeitest, sieht dich zum ersten Mal.",
+    "Für eine Weile bist du dort nur ein Handwerksbursche — kein Henkerssohn."
+   ]
+  },
+  {
+   "id": 9,
+   "chapter": "ch03",
+   "chapter_num": "03",
+   "chapter_title": "DIE LEHRE",
+   "title": "DIE MEISTERPROBE",
+   "bgs": [
+    "bg_galgenberg",
+    "bg_amt_stube",
+    "bg_wasen"
+   ],
+   "cast": [
+    "henker",
+    "henker_junge",
+    "henker_vater",
+    "gefangener",
+    "schultheiss",
+    "pfarrer",
+    "henker_frau"
+   ],
+   "cards": [],
+   "fx": "səhər dumanı, möhür animasiyası, nəsil ağacı xətləri",
+   "sentences": [
+    "Und dann kommt der Tag, an dem du beweisen musst, dass du bereit bist.",
+    "Du bekommst die amtliche Erlaubnis, an einem Verurteilten das zu tun, was du gelernt hast.",
+    "Vor den Augen deines Lehrmeisters schlägst du ihm den Kopf ab — nach allen Regeln der Kunst.",
+    "Gelingt dir das, bekommst du den Meisterbrief.",
+    "Ohne diesen Brief hast du keine Chance auf eine Anstellung.",
+    "Der Meisterbrief ist dein einziger Ausweis. Er sagt: Dieser Mann darf töten — weil der Staat es ihm erlaubt.",
+    "Mit ihm gehörst du zu den Männern, die das Amt erben und weitergeben.",
+    "Die Familien der Scharfrichter heiraten seit Generationen nur untereinander.",
+    "So entstehen Dynastien.",
+    "Manche von ihnen werden reich. Manche können es mit Leuten aufnehmen, die rechtlich weit über ihnen stehen.",
+    "Und dieses Amt ist nicht immer eine Sache der Männer.",
+    "Mitte des 17. Jahrhunderts soll in Deutschland die Frau eines Henkers ihren Mann kurzfristig vertreten und zwei Diebe am Galgen hingerichtet haben.",
+    "Im 18. Jahrhundert übernimmt in Bad Waldsee die Witwe Maria Anthonia Vollmer das Amt ihres hingerichteten Mannes.",
+    "So wird aus einer Familie nach ein paar Generationen eine Kaste.",
+    "Man kennt euch. Man fürchtet euch. Man braucht euch."
+   ]
+  },
+  {
+   "id": 10,
+   "chapter": "ch04",
+   "chapter_num": "04",
+   "chapter_title": "DIE ARBEIT",
+   "title": "MEHR ALS EIN SCHLAG",
+   "bgs": [
+    "bg_wasen",
+    "bg_amt_stube",
+    "bg_markt",
+    "bg_fluss",
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker",
+    "abdecker",
+    "schultheiss",
+    "gefangener",
+    "henker_gehilfe"
+   ],
+   "cards": [],
+   "fx": "qazan buxarı, alov, qarğalar, yağış",
+   "sentences": [
+    "Das Amt, das du jetzt trägst, ist viel größer als eine Hinrichtung.",
+    "Die Hinrichtung ist nur der Teil, über den die Leute reden.",
+    "Du bist der Mann, der das Geständnis holt.",
+    "Du bist der Mann, der die Prügelstrafe vollstreckt und die Ehrenstrafen, die das Gericht über einen Menschen verhängt.",
+    "Jedes Mal, wenn der Staat einen Körper anfasst, bist du seine Hand.",
+    "Und du bist fast immer auch der Abdecker.",
+    "Denn von Hinrichtungen allein kann niemand leben.",
+    "Die Verwertung der toten Tiere bringt das Geld ein — und deine Abdecker-Gehilfen stehen bei einer Hinrichtung als Henkersknechte neben dir.",
+    "Du bist der Mann, der die Kloaken der Stadt reinigt.",
+    "Du bist der Mann, der die Selbstmörder vom Strick schneidet und sie heimlich begräbt.",
+    "Du bist der Mann, der auf die Frauen achtgibt, die man mit der Syphilis in Verbindung bringt.",
+    "Und du bist der Mann, der die räuberischen Hunde einfängt.",
+    "In manchen Städten kommt sogar das Wasenmeisteramt zu deinem Amt hinzu — die Beseitigung der toten Tiere.",
+    "Und du musst dafür sorgen, dass Selbstmörder und Hingerichtete an einem besonderen Ort begraben werden.",
+    "Das alles gehört zu einem einzigen Amt.",
+    "Und weil das alles zu einem einzigen Amt gehört, kennst du etwas, das die meisten nicht kennen.",
+    "Du kennst die dünne Grenze zwischen Handwerk und Tod."
+   ]
+  },
+  {
+   "id": 11,
+   "chapter": "ch04",
+   "chapter_num": "04",
+   "chapter_title": "DIE ARBEIT",
+   "title": "DAS RICHTBEIL",
+   "bgs": [
+    "bg_galgenberg",
+    "bg_schinderhuette",
+    "bg_werkstatt",
+    "bg_amt_stube"
+   ],
+   "cast": [
+    "henker",
+    "henker_beil",
+    "henker_gehilfe",
+    "bader",
+    "gefangener"
+   ],
+   "cards": [],
+   "fx": "slow-motion toz, şüşə qab parıltısı, kəsik işıq",
+   "sentences": [
+    "Und trotzdem: Bei der Hinrichtung machst du die wichtigste Arbeit allein.",
+    "Das Foltern, das Henken und seit der Französischen Revolution auch die Guillotine überlässt du deinen Gehilfen.",
+    "Du stehst daneben und siehst zu.",
+    "Nur das Köpfen tust du selbst. Mit dem Richtschwert oder mit dem Henkersbeil.",
+    "Denn hier kommt es auf Geschick an.",
+    "Der Kopf soll nach Möglichkeit mit einem einzigen Schlag vom Rumpf getrennt werden.",
+    "Und weil du so oft Körper siehst und öffnest, kennst du den Menschen.",
+    "Manche Scharfrichter kennen die Knochen und die inneren Organe besser als der Bader des Ortes.",
+    "Manche verdienen sich etwas dazu — als Rossarzt oder als Wundarzt.",
+    "Die Leute glauben, dass du heilen kannst.",
+    "Du salbst entzündete Gelenke mit Hundefett — bei Pferden und bei Menschen.",
+    "Du verkaufst Armsünderfett.",
+    "Du verkaufst Totenhände.",
+    "Dinge, die aus dem Körper eines Hingerichteten gewonnen werden — und denen man Zauberkraft zutraut.",
+    "Und genau das bringt dich in Streit mit den gelehrten Ärzten.",
+    "Sie sagen, du seist ein Laie.",
+    "Sie haben ihr Monopol und versuchen, die Bürger davon zu überzeugen, dass du nichts kannst.",
+    "Offiziell darfst du nur äußere Wunden heilen.",
+    "In manchen Städten wird dir sogar die innere Medizin verboten.",
+    "Aber die Bürger kommen trotzdem zu dir.",
+    "Also tust du es weiter."
+   ]
+  },
+  {
+   "id": 12,
+   "chapter": "ch05",
+   "chapter_num": "05",
+   "chapter_title": "DIE GESELLSCHAFT",
+   "title": "DIE KASTE",
+   "bgs": [
+    "bg_markt",
+    "bg_galgenberg",
+    "bg_amt_stube"
+   ],
+   "cast": [
+    "henker",
+    "bauer",
+    "buettel",
+    "henker_junge"
+   ],
+   "cards": [],
+   "fx": "parallaks fırlanma, kağız kartları, xəritə xətləri",
+   "sentences": [
+    "Und dann kommt der Tag, an dem du merkst, dass du nicht nur anders bist.",
+    "Du bist eine Kaste.",
+    "Du wirst nie in den Stadtrat gewählt.",
+    "Du wirst nie Richter, nie Fürsprecher, nie Vormund.",
+    "Deine Kinder werden es auch nicht.",
+    "Nicht einmal die Handwerker, die einen Galgen bauen, wollen mit deiner Arbeit in Verbindung gebracht werden.",
+    "Wer am Galgen baut, gilt als beschmutzt.",
+    "Deshalb bekommen diese Handwerker Schutzbriefe von der Obrigkeit.",
+    "Auch deine eigene Ehre musst du verteidigen. Der Scharfrichter hat einen Ehrenkodex — strenger als viele Zünfte.",
+    "Und die Regeln sind nicht überall gleich.",
+    "In der Schweiz gilt ein Müller als ehrlich, ein Gerber, ein Bader, ein Leineweber.",
+    "In Teilen Deutschlands ist das anders.",
+    "In der Schweiz werden später sogar Weibel und Gefängniswärter, Totengräber, Stadtknechte und Bannwarte als unehrlich abgestempelt.",
+    "Und ihren Kindern wird Handwerk und Zunft verboten."
+   ]
+  },
+  {
+   "id": 13,
+   "chapter": "ch05",
+   "chapter_num": "05",
+   "chapter_title": "DIE GESELLSCHAFT",
+   "title": "DAS GELD",
+   "bgs": [
+    "bg_amt_stube",
+    "bg_markt",
+    "bg_wasen",
+    "bg_dorf_morgen"
+   ],
+   "cast": [
+    "henker",
+    "schultheiss",
+    "henker_frau",
+    "henker_tochter",
+    "abdecker"
+   ],
+   "cards": [],
+   "fx": "sikkə parıltısı, kağız uçuşu, amber lent",
+   "sentences": [
+    "Aber die Furcht der Leute ist das eine. Das Geld ist das andere.",
+    "Dein Lohn ist gesetzlich geregelt — und er kommt nicht von der Stadt.",
+    "Du bekommst dein Geld von der Familie des Verurteilten.",
+    "Von der Familie des Hingerichteten.",
+    "Um 1700 kostet eine Enthauptung in Aachen 15 Taler.",
+    "Wird der Verurteilte danach noch auf dem Scheiterhaufen verbrannt, sind es 25 Taler.",
+    "Und die Abdecker wehren sich, als man ihnen an die Löhne will.",
+    "Am 12. Dezember 1792 schicken die Abdecker Bayerns eine Petition an die Landesregierung — gegen ein Gesetz, das ihre Löhne beschränken soll.",
+    "Und trotzdem gibt es Familien, die reich werden.",
+    "Die Sansons stellen sechs Generationen lang die Scharfrichter von Paris.",
+    "Von 1688 bis 1847.",
+    "Auch in Tours, in Auxerre, in Melun, in Versailles und in Reims.",
+    "In der Schweiz heißen die großen Familien Mengis und Volmar.",
+    "Und die Dichter lieben die Töchter dieses Standes.",
+    "Heinrich Heine erinnert sich in seinen Memoiren an seine erste große Liebe: das rote Sefchen, die Tochter eines Scharfrichters.",
+    "In einer Familie, die nur unter sich heiratet, wird jeder zum Onkel, zur Cousine, zum Verbündeten.",
+    "Der Schinderhannes, der berühmteste Räuber Deutschlands, ist der Sohn eines Abdeckers — und ein Nachfahre von Scharfrichtern.",
+    "Und so lebst du zwischen zwei Welten: zu reich für die Gosse, zu unrein für die Zunft."
+   ]
+  },
+  {
+   "id": 14,
+   "chapter": "ch06",
+   "chapter_num": "06",
+   "chapter_title": "DIE RICHTSTÄTTE",
+   "title": "DER TAG",
+   "bgs": [
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker_beil",
+    "henker_gehilfe",
+    "gefangener",
+    "buettel",
+    "pfarrer",
+    "bauer",
+    "baeuerin",
+    "kind"
+   ],
+   "cards": [],
+   "fx": "ay işığı, qar, izdiham salınımı, kölgə süpürməsi",
+   "sentences": [
+    "Die Hinrichtung findet draußen auf der Richtstätte statt — vor den Augen einer Zuschauermenge.",
+    "Die Menschen kommen, um zu sehen.",
+    "Und du stehst vorn, für alle sichtbar.",
+    "An diesem Tag gilt ein eigener Kodex.",
+    "Auch wenn dich draußen niemand grüßt: Auf der Richtstätte bist du der Meister.",
+    "Und ein Meister darf sich keinen Fehler erlauben.",
+    "Denn wenn ein Schlag misslingt, wenn der Verurteilte leiden muss, wenn das Beil nicht tut, was es soll — dann wird der Volkszorn wach.",
+    "In einigen Fällen hat die wütende Menge den Henker noch auf der Richtstätte gelyncht.",
+    "In Chur, im Jahr 1575, ist genau das geschehen.",
+    "Deshalb ist der erste Schlag der einzige, den du wirklich machst."
+   ]
+  },
+  {
+   "id": 15,
+   "chapter": "ch06",
+   "chapter_num": "06",
+   "chapter_title": "DIE RICHTSTÄTTE",
+   "title": "DIE ANGST",
+   "bgs": [
+    "bg_galgenberg",
+    "bg_markt"
+   ],
+   "cast": [
+    "henker",
+    "bauer",
+    "henker_gehilfe"
+   ],
+   "cards": [],
+   "fx": "kəndir yaxın planı, amulet parıltısı, külək",
+   "sentences": [
+    "Und die Leute unten glauben nicht, dass du ein Handwerker bist.",
+    "Sie glauben, dass du zaubern kannst.",
+    "Sie wollen etwas von dir: den Strick, mit dem ein Mensch gehenkt wurde.",
+    "Oder einen Knochen von einem Übeltäter.",
+    "Denn diesen Dingen traut man zu, dass sie Unheil abwehren.",
+    "Je mehr man dich fürchtet, desto mehr begehrt man deine Sachen.",
+    "So ist dein Leben: Oben auf der Richtstätte bist du unentbehrlich. Unten auf der Straße bist du unrein."
+   ]
+  },
+  {
+   "id": 16,
+   "chapter": "ch06",
+   "chapter_num": "06",
+   "chapter_title": "DIE RICHTSTÄTTE",
+   "title": "DIE STILLE",
+   "bgs": [
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker",
+    "buettel",
+    "bauer",
+    "baeuerin"
+   ],
+   "cards": [],
+   "fx": "qar, dağılan izdiham, işıq sönməsi",
+   "sentences": [
+    "Nach der Hinrichtung wird es still auf dem Platz.",
+    "Die Leute gehen zurück zu ihrer Arbeit.",
+    "Du steigst von der Richtstätte. Du wäschst dir die Hände.",
+    "Und niemand spricht dich an.",
+    "Vielleicht fragst du dich an solchen Tagen, warum du das tust.",
+    "Die Antwort ist einfach: Weil man es dir beigebracht hat. Weil dein Vater es getan hat. Weil du nirgendwo hingehen kannst."
+   ]
+  },
+  {
+   "id": 17,
+   "chapter": "ch07",
+   "chapter_num": "07",
+   "chapter_title": "DAS ENDE",
+   "title": "DIE ZEIT ÄNDERT SICH",
+   "bgs": [
+    "bg_dorf_morgen",
+    "bg_amt_stube",
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker_vater",
+    "henker_junge",
+    "bader",
+    "schultheiss"
+   ],
+   "cards": [],
+   "fx": "dan işığı, sökülən dar ağacı, tarix xətti",
+   "sentences": [
+    "Die Zeit arbeitet gegen dein Amt.",
+    "Im 17. und 18. Jahrhundert wird der Strafvollzug menschlicher.",
+    "Es gibt weniger Hinrichtungen. Weniger Arbeit für Scharfrichter.",
+    "Also weichen die alten Familien aus.",
+    "Sie werden Bader. Wundärzte. Tierärzte. Zahnreißer.",
+    "Und auch die Unehrlichkeit verliert ihre Kraft.",
+    "Im 18. Jahrhundert wird der rechtliche Makel aufgehoben.",
+    "1817 verliert auch der Makel des Abdeckers endgültig seine Gültigkeit.",
+    "Die Söhne der Henker werden jetzt oft Ärzte.",
+    "Und die alten Fragen verschwinden mit ihnen. Wer einmal Henker war, bleibt es nur noch in der Erinnerung.",
+    "Im 19. und 20. Jahrhundert verschwindet das Amt.",
+    "1944 gibt es im Deutschen Reich zehn Hauptscharfrichter.",
+    "Sie arbeiten in neun Vollstreckungsbezirken — als freie Unternehmer, bestellt vom Reichsjustizministerium."
+   ]
+  },
+  {
+   "id": 18,
+   "chapter": "ch07",
+   "chapter_num": "07",
+   "chapter_title": "DAS ENDE",
+   "title": "DIE LETZTEN",
+   "bgs": [
+    "bg_amt_stube",
+    "bg_markt"
+   ],
+   "cast": [
+    "henker"
+   ],
+   "cards": [
+    "1939 · SCHWEIZ: 186 FREIWILLIGE",
+    "1977 · FRANKREICH",
+    "1981",
+    "1993"
+   ],
+   "fx": "toz, boş stul, sobada fincan buxarı",
+   "sentences": [
+    "Was bleibt, sind wenige Länder, in denen Menschen heute noch hingerichtet werden — mit anderen Mitteln: elektrischer Stuhl, Gaskammer, Giftspritze.",
+    "Und noch heute gilt der Beruf dort als anrüchig.",
+    "Einer der letzten Scharfrichter Deutschlands war Johann Reichhart.",
+    "Er wurde 1893 geboren und starb 1972.",
+    "In der Weimarer Republik und in der Zeit des Nationalsozialismus vollstreckte er mehr als dreitausend Todesurteile mit der Guillotine — darunter das von Hans und Sophie Scholl.",
+    "Nach 1945 henkte er im Auftrag der amerikanischen Militärregierung 156 verurteilte Nationalsozialisten.",
+    "In der DDR wurden die letzten zwanzig Hinrichtungen auf deutschem Boden zwischen 1969 und 1981 von Hermann Lorenz vollzogen — im Geheimen, als Nebenberuf.",
+    "In Frankreich fand die letzte Hinrichtung am 10. September 1977 statt.",
+    "1981 wurde die Todesstrafe abgeschafft.",
+    "In Wien hatte der letzte k.u.k. Scharfrichter Josef Lang ein Kaffeehaus — und niemand wusste von seinem Amt.",
+    "Als er 1900 zum Scharfrichter von Wien ernannt wurde, musste er als Staatsbeamter das Kaffeehaus aufgeben.",
+    "In den Provinzstädten empfing man ihn wie einen Staatsgast.",
+    "Und in der Schweiz meldeten sich 1939 für die Vollstreckung eines einzigen Todesurteils 186 Männer freiwillig.",
+    "Der Psychiater Boris Pritzker sprach mit etwa 115 von ihnen.",
+    "Veröffentlicht wurden diese Gespräche erst 1993."
+   ]
+  },
+  {
+   "id": 19,
+   "chapter": "ch08",
+   "chapter_num": "08",
+   "chapter_title": "WAS BLEIBT + TIZER",
+   "title": "WAS BLEIBT",
+   "bgs": [
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker"
+   ],
+   "cards": [
+    "HENKER"
+   ],
+   "fx": "zoom-out, qar, işıq sönməsi",
+   "sentences": [
+    "Was ist heute noch übrig?",
+    "Das Wort Henker.",
+    "Ein Museum in der Schweiz erinnert an sie: das Henker-Museum in Sissach.",
+    "Ein halbes Jahrtausend lang hat die Stadt die Tür zu deinem Haus zugemacht.",
+    "Und gleichzeitig hat sie darauf gewartet, dass du herauskommst.",
+    "Sie brauchte dich für die eine Sache, die sie selbst nicht tun wollte.",
+    "Und sie hat dir nie dafür gedankt.",
+    "Aber oben auf der Richtstätte, mit dem Schwert in der Hand, warst du der Einzige, der nicht wegsehen musste.",
+    "Vielleicht ist das die einzige Ehre, die dir geblieben ist."
+   ]
+  },
+  {
+   "id": 20,
+   "chapter": "ch08",
+   "chapter_num": "08",
+   "chapter_title": "WAS BLEIBT + TIZER",
+   "title": "TIZER: ABDECKER",
+   "bgs": [
+    "bg_wasen"
+   ],
+   "cast": [
+    "abdecker",
+    "abdecker_junge",
+    "abdecker_alt"
+   ],
+   "cards": [],
+   "fx": "buxar, alov titrəməsi, qarğalar, qar",
+   "sentences": [
+    "Denn die meisten Henker waren noch etwas anderes.",
+    "Sie waren die Männer, die nach dem Tod kamen.",
+    "Sie sammelten die toten Tiere ein, zogen ihnen die Haut ab und verwerteten, was übrig blieb.",
+    "Aus dem Fett wurde Talg für die Lampen. Dazu kamen Leim, Knochenmehl, Seife, Felle für Leder und Viehfutter.",
+    "Und ihr Arbeitsplatz lag außerhalb des Dorfes — wegen des Gestanks und der Seuchengefahr.",
+    "Man nannte sie Abdecker. Oder Schinder. Oder Wasenmeister.",
+    "Und auch sie trugen denselben Makel — bis 1817.",
+    "Im nächsten Video: das Leben eines Abdeckers."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,845 @@
+{
+  "version": 1,
+  "locked": true,
+  "updated": "2026-12-28",
+  "palette": {
+    "bg": "#0B0D12",
+    "amber": "#F5A524",
+    "ice": "#7DD3FC",
+    "paper": "#F0E9D8"
+  },
+  "cast_canvas": [
+    760,
+    1040
+  ],
+  "cast_anchor": [
+    360,
+    1010
+  ],
+  "facing": "right",
+  "discipline": "Kilidli kitabxana: faylları dəyişmək olmaz; yeni personaj/fon yalnız əlavə olunur (yeni id).",
+  "cast": [
+    {
+      "id": "henker",
+      "name_de": "Henker / Scharfrichter",
+      "name_az": "Cəllad (Scharfrichter)",
+      "role": "Hauptfigur · 40–50 yaş",
+      "file": "cast/henker.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 845,
+      "bbox": [
+        235,
+        116,
+        510,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "schwert",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "henker_beil",
+      "name_de": "Henker mit Richtbeil",
+      "name_az": "Cəllad əlində cəza baltası (Richtbeil)",
+      "role": "Hauptfigur · edam səhnəsi",
+      "file": "cast/henker_beil.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 845,
+      "bbox": [
+        235,
+        116,
+        568,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "beil",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "henker_vater",
+      "name_de": "Alter Henker (Vater)",
+      "name_az": "Qoca cəllad (ata)",
+      "role": "Ata · 60–70 yaş",
+      "file": "cast/henker_vater.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 800,
+      "bbox": [
+        250,
+        164,
+        491,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "henker_junge",
+      "name_de": "Henkerssohn (14)",
+      "name_az": "Cəlladın oğlu (14 yaş)",
+      "role": "Oğul / şagird",
+      "file": "cast/henker_junge.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 600,
+      "bbox": [
+        283,
+        404,
+        447,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "kind"
+    },
+    {
+      "id": "henker_frau",
+      "name_de": "Henkersfrau",
+      "name_az": "Cəlladın arvadı",
+      "role": "Ana · 35–45 yaş",
+      "file": "cast/henker_frau.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 780,
+      "bbox": [
+        235,
+        219,
+        527,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "korb",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "henker_tochter",
+      "name_de": "Henkerstochter (16)",
+      "name_az": "Cəlladın qızı (16 yaş)",
+      "role": "Qız / gəlin",
+      "file": "cast/henker_tochter.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 730,
+      "bbox": [
+        245,
+        269,
+        473,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "henker_gehilfe",
+      "name_de": "Henkersknecht",
+      "name_az": "Cəllad köməkçisi (Henkersknecht)",
+      "role": "Köməkçi · 20–30 yaş",
+      "file": "cast/henker_gehilfe.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 820,
+      "bbox": [
+        248,
+        157,
+        519,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "strick",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "gefangener",
+      "name_de": "Gefangener (Delinquent)",
+      "name_az": "Məhbus (Delinquent)",
+      "role": "Hökm olunmuş adam",
+      "file": "cast/gefangener.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 820,
+      "bbox": [
+        249,
+        172,
+        481,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "buettel",
+      "name_de": "Büttel (Gerichtsdiener)",
+      "name_az": "Məhkəmə nökəri (Büttel)",
+      "role": "İcraçı / keşikçi",
+      "file": "cast/buettel.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 830,
+      "bbox": [
+        244,
+        63,
+        514,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "hellebarde",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "schultheiss",
+      "name_de": "Schultheiß / Amtmann",
+      "name_az": "Schultheiß — şəhər/kənd rəisi",
+      "role": "Hakim / rəis",
+      "file": "cast/schultheiss.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 840,
+      "bbox": [
+        218,
+        133,
+        539,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "buch",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "pfarrer",
+      "name_de": "Pfarrer",
+      "name_az": "Keşiş (Pfarrer)",
+      "role": "Ruhani",
+      "file": "cast/pfarrer.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 840,
+      "bbox": [
+        228,
+        170,
+        484,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "bauer",
+      "name_de": "Bauer",
+      "name_az": "Kəndli",
+      "role": "Sakin",
+      "file": "cast/bauer.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 830,
+      "bbox": [
+        237,
+        101,
+        500,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "mistgabel",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "baeuerin",
+      "name_de": "Bäuerin",
+      "name_az": "Kəndli qadın",
+      "role": "Sakin",
+      "file": "cast/baeuerin.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 770,
+      "bbox": [
+        233,
+        229,
+        527,
+        1020
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "korb",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "kind",
+      "name_de": "Dorfkind (8)",
+      "name_az": "Kənd uşağı (8 yaş)",
+      "role": "Uşaq",
+      "file": "cast/kind.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 470,
+      "bbox": [
+        299,
+        535,
+        428,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "kind"
+    },
+    {
+      "id": "bader",
+      "name_de": "Bader",
+      "name_az": "Bader — bərbər-cərrah",
+      "role": "Rəqib / həkim",
+      "file": "cast/bader.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 820,
+      "bbox": [
+        245,
+        157,
+        562,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "becken",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "koehler",
+      "name_de": "Köhler",
+      "name_az": "Köhler — kömürçü",
+      "role": "Növbəti peşə",
+      "file": "cast/koehler.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 830,
+      "bbox": [
+        240,
+        147,
+        511,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "axt",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "salzsieder",
+      "name_de": "Salzsieder",
+      "name_az": "Salzsieder — duzçu",
+      "role": "Növbəti peşə",
+      "file": "cast/salzsieder.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 820,
+      "bbox": [
+        244,
+        157,
+        589,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "schaufel",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "gerber",
+      "name_de": "Gerber",
+      "name_az": "Gerber — dəri aşılayan",
+      "role": "Növbəti peşə",
+      "file": "cast/gerber.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 825,
+      "bbox": [
+        241,
+        152,
+        488,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "gaukler",
+      "name_de": "Gaukler",
+      "name_az": "Gaukler — küçə oyunçusu",
+      "role": "Növbəti peşə",
+      "file": "cast/gaukler.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 800,
+      "bbox": [
+        254,
+        134,
+        507,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "beutel",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "kesselflicker",
+      "name_de": "Kesselflicker",
+      "name_az": "Kesselflicker — qazan lehimçisi",
+      "role": "Növbəti peşə",
+      "file": "cast/kesselflicker.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 800,
+      "bbox": [
+        251,
+        178,
+        517,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "hammer",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "nachtwaechter",
+      "name_de": "Nachtwächter",
+      "name_az": "Nachtwächter — gecə keşikçisi",
+      "role": "Növbəti peşə",
+      "file": "cast/nachtwaechter.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 830,
+      "bbox": [
+        234,
+        132,
+        549,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "laterne",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "kupferschmied",
+      "name_de": "Kupferschmied",
+      "name_az": "Kupferschmied — misgər",
+      "role": "Növbəti peşə",
+      "file": "cast/kupferschmied.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 830,
+      "bbox": [
+        244,
+        147,
+        527,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "hammer",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "schornsteinfeger",
+      "name_de": "Schornsteinfeger",
+      "name_az": "Schornsteinfeger — baca təmizləyən",
+      "role": "Növbəti peşə",
+      "file": "cast/schornsteinfeger.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 810,
+      "bbox": [
+        252,
+        121,
+        487,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "besen",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "floesser",
+      "name_de": "Flößer",
+      "name_az": "Flößer — ağac axıdan (salçı)",
+      "role": "Növbəti peşə",
+      "file": "cast/floesser.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 830,
+      "bbox": [
+        244,
+        146,
+        492,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "stange",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "abdecker_junge",
+      "name_de": "Abdeckerjunge (12)",
+      "name_az": "Abdecker oğlanı (12 yaş)",
+      "role": "Abdecker epizodu",
+      "file": "cast/abdecker_junge.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 560,
+      "bbox": [
+        288,
+        428,
+        441,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": null,
+      "age_group": "kind"
+    },
+    {
+      "id": "abdecker_alt",
+      "name_de": "Alter Abdecker",
+      "name_az": "Qoca Abdecker (qayğıkeş)",
+      "role": "Abdecker epizodu",
+      "file": "cast/abdecker_alt.png",
+      "width": 760,
+      "height": 1040,
+      "anchor": [
+        360,
+        1010
+      ],
+      "figure_height": 790,
+      "bbox": [
+        250,
+        174,
+        537,
+        1011
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "laterne",
+      "age_group": "erwachsen"
+    },
+    {
+      "id": "abdecker",
+      "name_de": "Abdecker (Schinder)",
+      "name_az": "Abdecker — leşdatan (Schinder)",
+      "role": "Hauptfigur Abdecker-Episode (kanonik kukla, anim_lab)",
+      "file": "cast/abdecker.png",
+      "width": 640,
+      "height": 700,
+      "anchor": [
+        300,
+        646
+      ],
+      "figure_height": 590,
+      "bbox": [
+        0,
+        0,
+        640,
+        700
+      ],
+      "facing": "right",
+      "flip_allowed": true,
+      "props": "laterne",
+      "age_group": "erwachsen"
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "bg_dorf_nacht",
+      "name_de": "Dorf bei Nacht",
+      "name_az": "Gecə kəndi",
+      "file": "bg/bg_dorf_nacht.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002",
+        "vb003",
+        "vb004",
+        "vb005",
+        "vb006",
+        "vb007",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_dorf_morgen",
+      "name_de": "Dorf im Morgengrauen",
+      "name_az": "Dan yeri söküləndə kənd",
+      "file": "bg/bg_dorf_morgen.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002",
+        "vb004",
+        "vb005",
+        "vb006",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_wasen",
+      "name_de": "Wasen (Abdeckerei vor dem Dorf)",
+      "name_az": "Wasen — kənddən kənar Abdecker həyəti",
+      "file": "bg/bg_wasen.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb006"
+      ]
+    },
+    {
+      "id": "bg_galgenberg",
+      "name_de": "Galgenberg",
+      "name_az": "Dar ağacı təpəsi",
+      "file": "bg/bg_galgenberg.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002"
+      ]
+    },
+    {
+      "id": "bg_hof",
+      "name_de": "Bauernhof",
+      "name_az": "Kəndli həyəti (ferma)",
+      "file": "bg/bg_hof.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002",
+        "vb003",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_markt",
+      "name_de": "Marktplatz",
+      "name_az": "Bazar meydanı",
+      "file": "bg/bg_markt.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002",
+        "vb004",
+        "vb005",
+        "vb006",
+        "vb007",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_wald",
+      "name_de": "Wald",
+      "name_az": "Meşə",
+      "file": "bg/bg_wald.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb003",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_fluss",
+      "name_de": "Flussufer",
+      "name_az": "Çay sahili",
+      "file": "bg/bg_fluss.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb003",
+        "vb004",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_amt_stube",
+      "name_de": "Amtsstube",
+      "name_az": "Məmur otağı",
+      "file": "bg/bg_amt_stube.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002",
+        "vb003",
+        "vb004",
+        "vb005",
+        "vb006",
+        "vb008"
+      ]
+    },
+    {
+      "id": "bg_kirche",
+      "name_de": "Kirche",
+      "name_az": "Kilsə",
+      "file": "bg/bg_kirche.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb002",
+        "vb004",
+        "vb007"
+      ]
+    },
+    {
+      "id": "bg_schinderhuette",
+      "name_de": "Schinderhütte (innen)",
+      "name_az": "Abdecker daxması (içi)",
+      "file": "bg/bg_schinderhuette.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001"
+      ]
+    },
+    {
+      "id": "bg_werkstatt",
+      "name_de": "Werkstatt (Schmiede)",
+      "name_az": "Emalatxana (dəmirçi)",
+      "file": "bg/bg_werkstatt.png",
+      "width": 1920,
+      "height": 1080,
+      "used_in": [
+        "vb001",
+        "vb005",
+        "vb006",
+        "vb008"
+      ]
+    }
+  ]
+}

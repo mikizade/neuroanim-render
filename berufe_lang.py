@@ -86,9 +86,13 @@ def _font(kind: str, size: int):
 # ---------------------------------------------------------------------------
 def ensure_assets(assets_dir: Path) -> dict:
     """Kilidli kitabxananı yoxlayır; PNG-lər repoda yoxdursa kodla (deterministik) qurur."""
+    assets_dir.mkdir(parents=True, exist_ok=True)
     reg_path = assets_dir / "registry.json"
+    root_copy = HERE / "berufe_registry.json"
+    if not reg_path.exists() and root_copy.exists():
+        shutil.copyfile(root_copy, reg_path)
     if not reg_path.exists():
-        raise SystemExit(f"missing registry: {reg_path}")
+        raise SystemExit(f"missing registry: {reg_path} (or {root_copy})")
     reg = json.loads(reg_path.read_text(encoding="utf-8"))
     need_bg = [b for b in reg["backgrounds"] if not (assets_dir / b["file"]).exists()]
     need_cast = [c for c in reg["cast"] if not (assets_dir / c["file"]).exists()]
