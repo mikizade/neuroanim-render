@@ -139,3 +139,25 @@ Yol A (GitHub Actions) daha sadə, daha sürətli (4 vCPU) və kart tələb etmi
 
 **Tövsiyə:** Yol A (public repo) + ehtiyat kimi Yol C (Colab). Sənin kompüterində heç nə quraşdırmaq lazım deyil;
 sən brauzerdə Flow şəkillərini və ElevenLabs səsini hazırlayırsan, animasiyaları isə GitHub serveri render edir.
+
+---
+
+## Verlorene Berufe — uzun video boru xətti (VB001+)
+
+Tam **GitHub Actions-də**: Piper TTS (səs + fonem alignment), 1080p30 kod renderi (Pillow + numpy + ffmpeg), QA, artifact + GitHub Release. Lokalda heç nə render/sintez olunmur.
+
+| Fayl | Nə edir |
+|---|---|
+| `vb001_henker_plan.json` | Plan (tək mənbə): 9 fəsil, 20 blok, 227 cümlə; hər blokda `bgs[]`, `cast[]`, `cards[]`, `sentences[]`; `voice.length_scale 1.82`, pauzalar 1.0/0.22/0.8/1.3/2.6 s |
+| `berufe_registry.json` | Kilidli kitabxana (append-only): 27 personaj (`role`, `age_group`, `figure_height`, `anchor`, `props`) + 12 fon |
+| `berufe_bg.py`, `berufe_cast.py` | Kitabxana PNG-lərini deterministik qurur; runner-də çatışmayanlar avtomatik qurulur (`ensure_assets`) |
+| `tts_piper.py` | Plan → cümlə-cümlə Piper (`de_DE-thorsten-high`), fonem alignment → `words.json` (söz vaxtları), `summary.json` (fəsil üzrə wpm), tam WAV/MP3 |
+| `berufe_lang.py` | Plan + `words.json` + audio → 1920×1080@30 MP4: 2112×1188 səhnə (fon + cast + kölgə) → yavaş pan, crossfade, fəsil etiketi, açılış/fəsil/blok kartları, tək-aktiv cümlə söz-söz amber karaoke subtitr, sonda fade; `--workers` paralel seqmentlər, `--still` QA |
+| `.github/workflows/render-vb001.yml` | TTS → timing QA → render → QA stills → summary → artifact → Release (`vb001-henker`) |
+| `.github/workflows/publish-vb001.yml` | İstənilən render run-ının artifact-indən Release yaradır (`run_id`, `tag`) |
+
+**Subtitr qaydası:** eyni anda maksimum 1 cümlə; görünmə pəncərələri ciddi ayrıdır (`v1 ≤ növbəti v0 − 0.04`, `Subtitles.__init__` assert); ≤2 sətir, şrift 54→38 px avtomatik kiçilir. Sözlər `#F5A524` (deyilib) / `#FFB24E` (cari) / `#F0E9D8` (deyilməyib).
+
+**QA sabitləri (2026-12-28, `ubuntu-latest` 4 vCPU):** TTS 6 dəq 22 s · render 9 dəq 16 s (4 seqment) · QA stills 15 s · video 23:50, 227 MB (crf 20, `veryfast`), audio mean −20.1 dB / max −3.7 dB. Kapitallar: 1 cümlə alignment fallback (token vaxtları yenə monotonik), cümlə toqquşması 0.
+
+**Ssenari/plan mənbəyi (lokal repo):** `episodes/vb001-henker/script.md` → `tools/berufe_plan.py` → plan; `tools/berufe_lint.py` (istinadlar, cümlə uzunluğu, registry uyğunluğu); personaj/yaş/məkan cədvəli `episodes/vb001-henker/cast_locations.md`; Telegram arxivi dərsləri `research/competitors/2026-12-28-telegram-dersler.md`.
