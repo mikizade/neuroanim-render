@@ -48,6 +48,43 @@ PAL = {
     "ink": (6, 8, 13),
 }
 
+# ---------------------------------------------------------------------------
+# motion layer (plan.motion.enabled) — cast bob/sway + push/pull zoom + pan,
+# deterministic particles (snow outdoors / ember dust indoors) + ground fog.
+# Deterministic: positions are pure functions of (shot index, particle, t),
+# so parallel segment workers render identical frames.
+# ---------------------------------------------------------------------------
+OUTDOOR_BGS = {"bg_dorf_nacht", "bg_dorf_morgen", "bg_galgenberg", "bg_wasen",
+               "bg_wald", "bg_fluss", "bg_markt", "bg_hof"}
+
+
+def _hash01(n: float) -> float:
+    x = math.sin(float(n) * 12.9898) * 43758.5453
+    return x - math.floor(x)
+
+
+def _smoothstep(u: float) -> float:
+    u = max(0.0, min(1.0, u))
+    return u * u * (3.0 - 2.0 * u)
+
+
+def _particle_kind(bg_id: str) -> str:
+    return "snow" if bg_id in OUTDOOR_BGS else "ember"
+
+
+def _make_fog_sprite(width=BW, height=240):
+    """Soft horizontal fog band (RGBA) drifting near the ground line."""
+    im = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for i in range(30):
+        cx = _hash01(i * 3.7 + 11) * width
+        cy = height * (0.35 + 0.5 * _hash01(i * 9.1 + 4))
+        rx = 220 + 420 * _hash01(i * 5.3 + 2)
+        ry = 26 + 44 * _hash01(i * 7.9 + 6)
+        a = int(16 + 30 * _hash01(i * 13.7 + 1))
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(190, 205, 225, a))
+    return im.filter(ImageFilter.GaussianBlur(16))
+
 FONT_BOLD_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
@@ -164,6 +201,7 @@ class Scene:
         self.cast_meta = {c["id"]: c for c in reg["cast"]}
         self.bg_ids = {b["id"] for b in reg["backgrounds"]}
         self.duration = float(words["duration"])
+        self.motion = plan.get("motion") or {}
         self.blocks = words["blocks"]
         self.sentences = []           # flat, ordered
         self.block_spans = []         # (t0, t1, block_id, chapter)
@@ -186,7 +224,7 @@ class Scene:
         self._base_cache[key] = base
         return base
 
-    def _compose_base(self, bg_id: str, cast_ids: list[str]) -> Image.Image:
+    def _bg_layer(self, bg_id: str) -> Image.Image:
         if bg_id not in self.bg_ids:
             bg_id = next(iter(self.bg_ids))
         bg = Image.open(self.assets_dir / "bg" / f"{bg_id}.png").convert("RGB").resize((BW, BH), Image.LANCZOS)
@@ -200,13 +238,17 @@ class Scene:
         shade = Image.new("RGBA", (BW, BH), (4, 6, 11, 0))
         shade.putalpha(grad.resize((BW, BH)))
         base.alpha_composite(shade)
-        # cast
+        return base
+
+    def _cast_layers(self, cast_ids: list[str]):
+        """[(shadow_img, (x, y)), ...], [(cast_img, px, py, phase), ...] in slot order."""
+        shadows, casts = [], []
         cast_ids = [c for c in cast_ids if c in self.cast_meta][:5]
         n = len(cast_ids)
         if n:
             slots = CAST_SLOTS[n] if n in CAST_SLOTS else CAST_SLOTS[5]
             order = sorted(range(n), key=lambda i: slots[min(i, len(slots) - 1)])
-            for idx, xf in zip(order, slots):
+            for j, (idx, xf) in enumerate(zip(order, slots)):
                 cid = cast_ids[idx]
                 meta = self.cast_meta[cid]
                 im = Image.open(self.assets_dir / meta["file"]).convert("RGBA")
@@ -230,12 +272,31 @@ class Scene:
                 sd = ImageDraw.Draw(sh_im)
                 sd.ellipse([0, 0, sw - 1, sh - 1], fill=(3, 4, 8, 165))
                 sh_im = sh_im.filter(ImageFilter.GaussianBlur(max(2, sh // 5)))
-                base.alpha_composite(sh_im, (int(xf * BW - sw / 2), int(FEET_Y - sh * 0.55)))
-                base.alpha_composite(im2, (px, py))
+                shadows.append((sh_im, (int(xf * BW - sw / 2), int(FEET_Y - sh * 0.55))))
+                casts.append((im2, px, py, j * 1.7))
+        return shadows, casts
+
+    def _compose_base(self, bg_id: str, cast_ids: list[str]) -> Image.Image:
+        base = self._bg_layer(bg_id)
+        shadows, casts = self._cast_layers(cast_ids)
+        for sh_im, pos in shadows:
+            base.alpha_composite(sh_im, pos)
+        for im2, px, py, _ph in casts:
+            base.alpha_composite(im2, (px, py))
         return base.convert("RGB")
+
+    def _shot_layers(self, bg_id, cast_ids):
+        """Cached bg + separated cast layers for per-frame motion composition."""
+        key = (bg_id, tuple(cast_ids))
+        if key not in self._layer_cache:
+            shadows, casts = self._cast_layers(cast_ids)
+            self._layer_cache[key] = {"bg": self._bg_layer(bg_id),
+                                      "shadows": shadows, "casts": casts}
+        return self._layer_cache[key]
 
     def _build_shots(self):
         self._base_cache = {}
+        self._layer_cache = {}
         self.shots = []   # dict t0,t1,bg,base,pan_phase
         plan_by_id = {b["id"]: b for b in self.plan["blocks"]}
         for bi, b in enumerate(self.blocks):
@@ -252,6 +313,11 @@ class Scene:
                 cast_groups = [cast_all] * n_shots
                 bg_for = bgs[:n_shots] if len(bgs) >= n_shots else (bgs + [bgs[-1]] * (n_shots - len(bgs)))
             n_shots = min(n_shots, len(sents))
+            if self.motion.get("enabled"):
+                # motion mode: cut/zoom-change roughly every `shot_seconds`
+                shot_sec = max(3.0, float(self.motion.get("shot_seconds", 8.0) or 8.0))
+                block_dur = float(sents[-1]["t1"] - sents[0]["t0"])
+                n_shots = min(len(sents), max(n_shots, int(math.ceil(block_dur / shot_sec))))
             if n_shots > len(bgs) and len(cast_all) > 4:
                 groups = _split_by_weight([max(1, len(s["tokens"])) for s in sents], n_shots)
                 bg_for = [bgs[i % len(bgs)] for i in range(n_shots)]
@@ -262,6 +328,13 @@ class Scene:
                 n_shots = len(groups)
                 bg_for = (bgs * n_shots)[:n_shots]
                 cast_groups = _split_even(cast_all, n_shots) if len(cast_all) > 4 else [cast_all] * n_shots
+            # normalize bg/cast assignments to the final shot count
+            # (motion subdivision may exceed len(bgs))
+            bg_for = (bgs * int(math.ceil(n_shots / max(1, len(bgs)))))[:n_shots]
+            if len(cast_all) > 4:
+                cast_groups = _split_even(cast_all, n_shots)
+            else:
+                cast_groups = [cast_all] * n_shots
             # boundaries between shots at midpoint of gaps
             for k in range(n_shots):
                 g = groups[k]
@@ -279,7 +352,7 @@ class Scene:
                 self.shots.append({
                     "t0": t0, "t1": t1,
                     "bg": bg_for[k], "cast": cast_groups[k] if k < len(cast_groups) else [],
-                    "base": None, "phase": 0.7 * len(self.shots),
+                    "base": None, "layers": None, "phase": 0.7 * len(self.shots),
                 })
         # fill gaps between blocks (shouldn't be gaps, but be safe) and normalize order
         self.shots.sort(key=lambda s: s["t0"])
@@ -290,7 +363,10 @@ class Scene:
                 self.shots[i]["t0"] = mid
         self.shot_starts = [s["t0"] for s in self.shots]
         for s in self.shots:
-            s["base"] = self._shot_for(s["bg"], s["cast"])
+            if self.motion.get("enabled"):
+                s["layers"] = self._shot_layers(s["bg"], s["cast"])
+            else:
+                s["base"] = self._shot_for(s["bg"], s["cast"])
 
     # -- cards / labels ------------------------------------------------------
     def _build_cards(self):
@@ -607,20 +683,80 @@ class Renderer:
         self.total_frames = int(round(self.duration * FPS))
         self.shot_starts = self.scene.shot_starts
         self._fade_cache = {}
+        self.motion = self.scene.motion or {}
+        self._fog = _make_fog_sprite() if self.motion.get("enabled") and self.motion.get("fog", True) else None
+
+    def _draw_particles(self, frame: Image.Image, si: int, t: float, kind: str):
+        """Deterministic snow (falling) / ember dust (rising) overlay."""
+        n = 64 if kind == "snow" else 40
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        for i in range(n):
+            h1 = _hash01(si * 7919 + i * 131 + 3)
+            h2 = _hash01(si * 104729 + i * 137 + 7)
+            h3 = _hash01(i * 17 + si * 31 + 99)
+            if kind == "snow":
+                x = (h1 * W + t * (6.0 + 12.0 * h2) + 14.0 * math.sin(t * 0.6 + i * 1.7)) % W
+                y = (h2 * H + t * (22.0 + 30.0 * h3)) % H
+                r = 1 + int(2.0 * h3)
+                b = 175 + int(70 * h1)
+                col = (min(255, b - 15), min(255, b + 5), 255, 150 + int(80 * h2))
+            else:
+                x = (h1 * W + t * (3.0 + 6.0 * h2) + 10.0 * math.sin(t * 0.8 + i * 2.1)) % W
+                y = (h2 * H - t * (8.0 + 14.0 * h3)) % H
+                r = 1 + int(1.5 * h3)
+                fl = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(t * 3.1 + i * 2.3))
+                col = (int(245 * fl), int(165 * fl), int(60 * fl), int(200 * fl))
+            d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+        frame.paste(ov, (0, 0), ov)
 
     def _shot_frame(self, si: int, t: float, s) -> Image.Image:
-        base = s["base"]
-        # slow pan window inside BW×BH
-        span_x = BW - W
-        span_y = BH - H
         u = (t - s["t0"]) / max(0.1, s["t1"] - s["t0"])
         u = max(0.0, min(1.0, u))
         ph = s["phase"]
-        dx = span_x / 2.0 + (span_x / 2.0 - 12) * math.sin(ph + u * 1.3)
-        dy = span_y / 2.0 + (span_y / 2.0 - 8) * math.sin(ph * 0.6 + u * 0.9)
-        x = int(round(min(span_x, max(0.0, dx))))
-        y = int(round(min(span_y, max(0.0, dy))))
-        return base.crop((x, y, x + W, y + H))
+        if not self.motion.get("enabled") or s.get("layers") is None:
+            base = s["base"]
+            # slow pan window inside BW×BH
+            span_x = BW - W
+            span_y = BH - H
+            dx = span_x / 2.0 + (span_x / 2.0 - 12) * math.sin(ph + u * 1.3)
+            dy = span_y / 2.0 + (span_y / 2.0 - 8) * math.sin(ph * 0.6 + u * 0.9)
+            x = int(round(min(span_x, max(0.0, dx))))
+            y = int(round(min(span_y, max(0.0, dy))))
+            return base.crop((x, y, x + W, y + H))
+        # --- motion composition: bg + ground shadows + bobbing/swaying cast ---
+        layers = s["layers"]
+        big = layers["bg"].copy()
+        for sh_im, pos in layers["shadows"]:
+            big.alpha_composite(sh_im, pos)
+        bob_px = float(self.motion.get("bob_px", 3.0) or 3.0)
+        for im2, px, py, cph in layers["casts"]:
+            dy_b = int(round(bob_px * math.sin(2 * math.pi * t / 2.6 + cph)
+                             + 0.4 * bob_px * math.sin(2 * math.pi * t / 0.9 + cph * 2.0)))
+            dx_b = int(round(0.7 * bob_px * math.sin(2 * math.pi * t / 3.4 + cph * 1.3)))
+            big.alpha_composite(im2, (px + dx_b, py + dy_b))
+        if self._fog is not None:
+            fy = int(BH * 0.60 + 12 * math.sin(t * 0.11 + si * 1.7))
+            big.alpha_composite(self._fog, (0, fy))
+        # --- alternating push-in / pull-out zoom with drifting pan center ---
+        zoom_amt = float(self.motion.get("zoom", 0.10) or 0.10)
+        e = _smoothstep(u)
+        if si % 2 == 0:
+            zoom = 1.0 + zoom_amt * e
+        else:
+            zoom = 1.0 + zoom_amt * (1.0 - e)
+        cw = max(W, int(round(BW / zoom)))
+        ch = max(H, int(round(BH / zoom)))
+        cx = BW / 2.0 + 0.85 * ((BW - cw) / 2.0) * math.sin(ph + u * 1.3)
+        cy = BH / 2.0 + 0.85 * ((BH - ch) / 2.0) * math.sin(ph * 0.6 + u * 0.9)
+        x0 = int(round(min(BW - cw, max(0.0, cx - cw / 2.0))))
+        y0 = int(round(min(BH - ch, max(0.0, cy - ch / 2.0))))
+        frame = big.convert("RGB").crop((x0, y0, x0 + cw, y0 + ch))
+        if frame.size != (W, H):
+            frame = frame.resize((W, H), Image.BILINEAR)
+        if self.motion.get("particles", True):
+            self._draw_particles(frame, si, t, _particle_kind(s["bg"]))
+        return frame
 
     def _scene_frame(self, t: float) -> Image.Image:
         shots = self.scene.shots
