@@ -77,7 +77,7 @@ jobs:
           assert bad_overlap == 0 and bad_mono == 0, "timing QA failed"
           EOF
 
-      - name: "3) Render 1080p30 stop-motion pose video (AI pose series + sword prop + swaying branches + snow)"
+      - name: "3) Render 1080p30 stop-motion pose video (AI pose series with sword in hand + swaying branches + snow)"
         run: |
           python3 pose_series_test.py \
             --words out/vo/words.json \
@@ -106,7 +106,7 @@ jobs:
           mp4 = "out/${{ inputs.name }}.mp4"
           if os.path.exists(mp4):
               print(f"Video: `{mp4}` — {os.path.getsize(mp4)/1e6:.1f} MB\n")
-          print("Poses: 4 AI walk poses cycled stop-motion style + stand pose with sword prop + bg tracking drift + branches + snow/fog.")
+          print("Poses: whole-figure AI poses with the sword in hand (4 walk poses + stand/present/bow), bg tracking drift + branches + snow/fog.")
           EOF
           ELAPSED=$(( $(date +%s) - RUN_START_EPOCH ))
           echo "TOTAL_ELAPSED_SECONDS=$ELAPSED" >> "$GITHUB_STEP_SUMMARY"
@@ -136,5 +136,5 @@ jobs:
           cp out/vo/*_full.mp3 pub/vb001_pose_test.mp3 2>/dev/null || true
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "VB001 pose test — Henker 1 min stop-motion" \
-              --notes "Stop-motion pose-series test: 4 AI walk poses + stand pose (rembg cutouts), sword prop parented to hand, bg tracking drift, swaying branches, snow/fog. Piper VO + karaoke. ~1 min clip."
+              --notes "Stop-motion pose-series test v2: whole-figure AI poses generated WITH the executioner sword in hand (4 walk poses + stand/present/bow, rembg cutouts), no separate prop, no hand patch. Bg tracking drift, swaying branches, snow/fog. Piper VO + karaoke. ~1 min clip."
           gh release upload "$TAG" pub/* --clobber
