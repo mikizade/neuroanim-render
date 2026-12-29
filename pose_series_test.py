@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""VB001 Henker — layered AI-image animation test (user direction 2026-12-29).
+"""VB001 Henker — AI pose-series (stop-motion) animation test, 2026-12-29.
 
-Character + background are AI images (Flow), prepared as separate layers:
-  layered_bg.jpg        background plate (gallows hill, village, moon)
-  layered_henker.jpg    walking Henker on pure white -> connected-white key cutout
-  layered_branches.jpg  bare branches on black -> multiply darkness layer
-Motion: character walk translation + bob + lean/sway/breathing (feet pivot),
-background drift opposite the walk, swaying foreground branches, snow, fog.
-Subtitles/title/labels reuse berufe_lang. Server render (GitHub Actions):
-  python3 layered_ai_test.py --words out/vo/words.json --audio out/vo/x.wav \
-      --out out --name vb001_layered_test --workers 4
+Whole-figure AI poses generated WITH the executioner sword already in hand
+(2dimg2motion rules: weapon-hand lock, complete weapon inside every cell, same
+size + foot baseline), cut out with rembg and normalized to 756x1344:
+  pose_walk1..4.png   walk cycle (sword in right hand, blade down)
+  pose_stand.png      standing, sword lowered at his side
+  pose_present.png    presenting the sword horizontally forward
+  pose_bow.png        bowed head/torso, sword lowered
+Layers: layered_bg.jpg (background plate, tracking drift), layered_branches.jpg
+(multiply darkness, sway), snow, fog, title + karaoke subtitles (berufe_lang).
+No rig, no segmentation, no separate sword prop (the sword is part of every pose).
+Server render (GitHub Actions):
+  python3 pose_series_test.py --words out/vo/words.json --audio out/vo/x.wav \
+      --out out --name vb001_pose_test --workers 4
 """
 from __future__ import annotations
 
@@ -32,7 +36,6 @@ from PIL import Image, ImageDraw, ImageFilter
 
 W, H, FPS = A.W, A.H, A.FPS
 FEET_Y = 965.0
-SWORD_GRIP_SRC_LOCAL = (222, 220)   # grip point in the 756x1344 sword source image
 SEG_GROUPS = [(0, 2, "walk", +1), (2, 5, "stand", 0), (5, 7, "walk", -1), (7, 8, "stand", 0)]
 
 
@@ -81,6 +84,7 @@ def white_key_cutout(src: Image.Image) -> Image.Image:
 
 class LayeredRenderer:
     def __init__(self, words: dict, assets_dir: Path):
+        self.assets_dir = assets_dir
         self.words = words
         self.duration = float(words["duration"])
         self.total_frames = int(round(self.duration * FPS))
@@ -93,26 +97,20 @@ class LayeredRenderer:
         bg = Image.open(assets_dir / "layered_bg.jpg").convert("RGB")
         bw = 3620
         self.bg_canvas = bg.resize((bw, int(round(bw * bg.height / bg.width))), Image.LANCZOS)
-        # --- stop-motion pose series: 4 walk poses + 1 stand pose (full-canvas
-        # scaled to 496x880 so feet/grips stay registered across poses) ---
+        # --- stop-motion pose series: whole-figure AI poses with the sword in
+        # hand (resized to the same 496x880 registration canvas) ---
         self.pose_sprites = []
         for k in range(1, 5):
             im = Image.open(assets_dir / f"pose_walk{k}.png").convert("RGBA")
             self.pose_sprites.append(im.resize((496, 880), Image.LANCZOS))
-        self.pose_stand = Image.open(assets_dir / "pose_stand.png").convert("RGBA").resize(
-            (496, 880), Image.LANCZOS)
-        # sword prop on a centre-pivot big canvas (grip at centre)
-        sw = Image.open(assets_dir / "layered_sword.png").convert("RGBA")
-        bbox = sw.getchannel("A").getbbox()
-        sw = sw.crop(bbox)
-        gx, gy = SWORD_GRIP_SRC_LOCAL[0] - bbox[0], SWORD_GRIP_SRC_LOCAL[1] - bbox[1]
-        th = 470
-        scale = th / sw.height
-        sw = sw.resize((max(1, int(round(sw.width * scale))), th), Image.LANCZOS)
-        SS = 1200
-        self.sword = Image.new("RGBA", (SS, SS), (0, 0, 0, 0))
-        self.sword.alpha_composite(sw, (SS // 2 - int(round(gx * scale)), SS // 2 - int(round(gy * scale))))
-        self.sword_c = SS // 2
+        def _pose(name: str, fallback: str | None = None) -> Image.Image:
+            f = assets_dir / f"pose_{name}.png"
+            if not f.exists() and fallback:
+                f = assets_dir / f"pose_{fallback}.png"
+            return Image.open(f).convert("RGBA").resize((496, 880), Image.LANCZOS)
+        self.poses = {"stand": _pose("stand"),
+                      "present": _pose("present", "stand"),
+                      "bow": _pose("bow", "stand")}
         # cumulative ground distance (char travel + bg travel) per segment
         self.CHAR_X = [430.0, 1120.0, 1120.0, 470.0, 470.0]
         self.BG_V = [80.0, 0.0, -80.0, 0.0]
@@ -137,13 +135,10 @@ class LayeredRenderer:
         self.fog = B._make_fog_sprite()
 
     # -- per-segment character state ----------------------------------------
-    # Pose grips (source 756x1344 coords) + sword swing offset per walk pose.
-    POSE_GRIPS = [(150, 720), (175, 750), (165, 720), (170, 745), (615, 385)]
-    SWORD_POSE_OFF = [0.0, -6.0, 8.0, -2.0]
     STRIDE_PX = 108.0      # screen ground travel per pose (half stride)
 
     def _state(self, t: float, sg: dict, i: int):
-        """Returns dict(pose, next_pose, blend, x, dy, lean, flip, sword_rot, grip_idx)."""
+        """Returns dict(pose, next_pose, blend, x, dy, lean, flip, names)."""
         u = max(0.0, min(1.0, (t - sg["t0"]) / max(0.1, sg["t1"] - sg["t0"])))
         x = self.CHAR_X[i] + (self.CHAR_X[i + 1] - self.CHAR_X[i]) * u
         dur = max(0.1, sg["t1"] - sg["t0"])
@@ -155,23 +150,20 @@ class LayeredRenderer:
         frac = phase - math.floor(phase)
         blend = _smooth((frac - 0.82) / 0.18) if frac > 0.82 else 0.0
         dy = -5.0 * abs(math.sin(math.pi * phase))
-        if i == 0:
+        if i in (0, 2):
             return dict(pose=idx, next_pose=(idx + 1) % 4, blend=blend, x=x, dy=dy,
-                        lean=-2.0, flip=False, sword_rot=self.SWORD_POSE_OFF[idx], grip=idx)
-        if i == 1:  # stand by the gallows: present/raised sword (prop rotation)
-            r = _smooth((t - sg["t0"]) / 2.5)
-            return dict(pose=4, next_pose=4, blend=0.0, x=x,
-                        dy=1.2 * math.sin(2 * math.pi * t / 3.4),
-                        lean=0.7 * math.sin(t * 0.45), flip=False,
-                        sword_rot=68.0 * r, grip=4)
-        if i == 2:
-            return dict(pose=idx, next_pose=(idx + 1) % 4, blend=blend, x=x, dy=dy,
-                        lean=2.0, flip=True, sword_rot=self.SWORD_POSE_OFF[idx], grip=idx)
-        bow = _smooth((t - sg["t0"]) / 2.0)
-        return dict(pose=1, next_pose=1, blend=0.0, x=x,
+                        lean=-2.0 if i == 0 else 2.0, flip=(i == 2))
+        if i == 1:  # stand by the gallows (breathing sway; sword in hand)
+            r = _smooth((t - sg["t0"] - 0.6) / 0.45)
+            return dict(pose="stand", next_pose="present", blend=r if (
+                (self.assets_dir / "pose_present.png").exists()) else 0.0, x=x,
+                dy=1.2 * math.sin(2 * math.pi * t / 3.4),
+                lean=0.7 * math.sin(t * 0.45), flip=False)
+        bow = _smooth((t - sg["t0"] - 0.5) / 1.1)
+        return dict(pose="stand", next_pose="bow", blend=bow if (
+                    (self.assets_dir / "pose_bow.png").exists()) else 0.0, x=x,
                     dy=1.2 * math.sin(2 * math.pi * t / 3.4),
-                    lean=3.0 * bow + 0.6 * math.sin(t * 0.5), flip=True,
-                    sword_rot=0.0, grip=1)
+                    lean=3.0 * bow + 0.6 * math.sin(t * 0.5), flip=True)
 
     def _bg_ox(self, t: float, i: int, sg: dict) -> int:
         _, bg0 = self.seg_cum[i]
@@ -194,17 +186,18 @@ class LayeredRenderer:
         fox = int(96 + 96 * math.sin(t * 0.05 + i))
         if 0 <= fox <= self.fog.width - W:
             frame.alpha_composite(self.fog.crop((fox, 0, fox + W, self.fog.height)), (0, 790))
-        # character: stop-motion pose sprite + sword prop (hand patch over grip)
+        # character: stop-motion whole-figure pose sprite (sword already in hand)
         st = self._state(t, sg, i)
         x, dy, lean, flip = st["x"], st["dy"], st["lean"], st["flip"]
         sh_im = Image.new("RGBA", (380, 52), (0, 0, 0, 0))
         ImageDraw.Draw(sh_im).ellipse([0, 0, 379, 51], fill=(3, 4, 8, 155))
         sh_im = sh_im.filter(ImageFilter.GaussianBlur(12))
         frame.alpha_composite(sh_im, (int(x - 190), int(FEET_Y - 20)))
-        spr = self.pose_stand if st["pose"] == 4 else self.pose_sprites[st["pose"]]
+        def _sprite(key):
+            return self.pose_sprites[key] if isinstance(key, int) else self.poses[key]
+        spr = _sprite(st["pose"])
         if st["blend"] > 0.01:
-            nxt = self.pose_stand if st["next_pose"] == 4 else self.pose_sprites[st["next_pose"]]
-            spr = Image.blend(spr, nxt, st["blend"])
+            spr = Image.blend(spr, _sprite(st["next_pose"]), st["blend"])
         if flip:
             spr = spr.transpose(Image.FLIP_LEFT_RIGHT)
         pivot = (spr.width * 0.48, 815)
@@ -214,26 +207,6 @@ class LayeredRenderer:
         left = int(round(x - pivot[0]))
         top_i = int(round(FEET_Y + dy - pivot[1]))
         A._safe_composite(frame, rot, left, top_i)
-        # sword prop at the pose's grip point (drawn over the hand area, then
-        # a feathered hand patch from the sprite is pasted back over the grip)
-        gs = self.POSE_GRIPS[st["grip"]]
-        gx, gy = gs[0] * (880 / 1344), gs[1] * (880 / 1344)
-        if flip:
-            gx = spr.width - 1 - gx
-        grip_screen = (left + gx, top_i + gy)
-        srot = self.sword.rotate(st["sword_rot"], resample=Image.BILINEAR,
-                                 center=(self.sword_c, self.sword_c))
-        A._safe_composite(frame, srot, int(round(grip_screen[0] - self.sword_c)),
-                          int(round(grip_screen[1] - self.sword_c)))
-        r = 30
-        cx, cy = int(round(grip_screen[0])), int(round(grip_screen[1]))
-        patch = rot.crop((int(round(gx)) - r, int(round(gy)) - r, int(round(gx)) + r, int(round(gy)) + r))
-        if patch.size == (2 * r, 2 * r):
-            mask = Image.new("L", (2 * r, 2 * r), 0)
-            ImageDraw.Draw(mask).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
-            mask = mask.filter(ImageFilter.GaussianBlur(5))
-            patch.putalpha(mask)
-            A._safe_composite(frame, patch, cx - r, cy - r)
         # falling snow
         sf = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ds = ImageDraw.Draw(sf, "RGBA")
