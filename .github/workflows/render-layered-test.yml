@@ -1,0 +1,140 @@
+name: VB001 layered test — 1 min Henker AI-image layers (GitHub only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Render plan JSON in this repo"
+        required: true
+        default: "vb001_motion_test_plan.json"
+      name:
+        description: "Output basename"
+        required: true
+        default: "vb001_layered_test"
+      workers:
+        description: "Parallel render workers (segments)"
+        required: true
+        default: "4"
+      retention_days:
+        description: "Artifact retention (days)"
+        required: true
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vb001-layered-test
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout + record start time
+        run: |
+          echo "RUN_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          echo "run started $(date -u +%H:%M:%S) UTC"
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + fonts (DejaVu)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python deps (piper + alignments + imaging)
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check piper-tts onnx pillow numpy
+
+      - name: "1) Piper TTS + word timing (server, CC0 voice)"
+        run: |
+          python3 tts_piper.py --plan "${{ inputs.plan }}" --out out/vo
+
+      - name: "2) Timing QA (sentence non-overlap, token monotonic)"
+        run: |
+          python3 - <<'EOF'
+          import json
+          w = json.load(open("out/vo/words.json", encoding="utf-8"))
+          sents = [s for b in w["blocks"] for s in b["sentences"]]
+          bad_overlap, bad_mono = 0, 0
+          prev_t1 = -1.0
+          for s in sents:
+              if s["t0"] < prev_t1 - 1e-6:
+                  bad_overlap += 1
+              prev_t1 = max(prev_t1, s["t1"])
+              last = -1.0
+              for tk in s["tokens"]:
+                  if tk["t0"] < last - 1e-6 or tk["t1"] < tk["t0"] - 1e-6:
+                      bad_mono += 1
+                  last = max(last, tk["t0"])
+          print(f"sentences={len(sents)} sentence_overlaps={bad_overlap} token_order_errors={bad_mono}")
+          assert bad_overlap == 0 and bad_mono == 0, "timing QA failed"
+          EOF
+
+      - name: "3) Render 1080p30 layered AI-image video (walking character + swaying branches + snow)"
+        run: |
+          python3 layered_ai_test.py \
+            --words out/vo/words.json \
+            --audio "out/vo/$(python3 -c "import json;print(json.load(open('out/vo/summary.json'))['audio_wav'])")" \
+            --out out --name "${{ inputs.name }}" --workers "${{ inputs.workers }}"
+
+      - name: "4) QA stills (sample frames)"
+        run: |
+          python3 - <<'EOF' > /tmp/still_times.txt
+          import json
+          w = json.load(open("out/vo/words.json", encoding="utf-8"))
+          dur = w["duration"]
+          ts = [round(dur * k / 11, 1) for k in range(1, 11)]
+          print(",".join(str(t) for t in ts), end="")
+          EOF
+          python3 layered_ai_test.py --words out/vo/words.json \
+            --still "$(cat /tmp/still_times.txt)" --still-dir out/qa || true
+
+      - name: "5) Job summary + elapsed"
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, time
+          r = json.load(open("out/vo/summary.json", encoding="utf-8"))
+          print(f"## VB001 LAYERED TEST (1 min, AI image layers)\n")
+          print(f"**{r['voice']}** · length_scale {r['length_scale']} · **{r['total_words']} words · {r['total_min']} · {r['wpm']} wpm**\n")
+          mp4 = "out/${{ inputs.name }}.mp4"
+          if os.path.exists(mp4):
+              print(f"Video: `{mp4}` — {os.path.getsize(mp4)/1e6:.1f} MB\n")
+          print("Layers: Flow bg plate + rembg-cut Henker walking sprite (bob/lean/sway/breath) + swaying branch multiply layer + snow + fog.")
+          EOF
+          ELAPSED=$(( $(date +%s) - RUN_START_EPOCH ))
+          echo "TOTAL_ELAPSED_SECONDS=$ELAPSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "total elapsed: ${ELAPSED}s"
+
+      - name: Upload video + audio + timing
+        uses: actions/upload-artifact@v4
+        with:
+          name: vb001-layered-test-${{ github.run_number }}
+          path: |
+            out/${{ inputs.name }}.mp4
+            out/vo/summary.json
+            out/vo/words.json
+            out/vo/*_full.mp3
+            out/qa/
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (separate tag, does NOT touch vb001-henker)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: vb001-layered-test
+        run: |
+          mkdir -p pub
+          cp "out/${{ inputs.name }}.mp4" pub/vb001_layered_test.mp4
+          cp out/vo/summary.json out/vo/words.json pub/
+          cp out/vo/*_full.mp3 pub/vb001_layered_test.mp3 2>/dev/null || true
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "VB001 layered test — Henker 1 min AI images" \
+              --notes "Layered AI-image test: Flow background plate + rembg Henker cutout walking/standing + swaying foreground branches + snow/fog. Piper VO + karaoke subtitles. ~1 min clip."
+          gh release upload "$TAG" pub/* --clobber
