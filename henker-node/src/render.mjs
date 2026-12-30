@@ -142,11 +142,23 @@ async function renderFrames(a, port) {
   await Promise.all(Array.from({ length: workers }, async (_, w) => {
     const my = idx.slice(w * per, (w + 1) * per);
     if (!my.length) return;
-    const { browser, page } = await openScene(port, a.html);
+    let { browser, page } = await openScene(port, a.html);
     for (const i of my) {
-      await page.evaluate((t) => window.renderFrame(t), i / fps);
-      const buf = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1920, height: 1080 }, captureBeyondViewport: false });
-      fs.writeFileSync(path.join(a.framesDir, frameName(i)), buf);
+      let ok = false, tries = 0;
+      while (!ok) {
+        try {
+          await page.evaluate((t) => window.renderFrame(t), i / fps);
+          const buf = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1920, height: 1080 }, captureBeyondViewport: false });
+          fs.writeFileSync(path.join(a.framesDir, frameName(i)), buf);
+          ok = true;
+        } catch (e) {
+          tries++;
+          console.error(`[worker ${w}] frame ${i} failed (try ${tries}): ${e.message}`);
+          try { await browser.close(); } catch {}
+          if (tries >= 4) throw e;
+          ({ browser, page } = await openScene(port, a.html));
+        }
+      }
       done++;
       if (done % 30 === 0 || done === idx.length) {
         const el = (Date.now() - t0) / 1000;
