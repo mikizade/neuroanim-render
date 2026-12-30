@@ -104,7 +104,9 @@ jobs:
           assert bad_overlap == 0 and bad_mono == 0, "timing QA failed"
           assert w["duration"] >= 18.0, "VO shorter than the 18 s test clip"
           EOF
+          mkdir -p henker-node/assets/vo
           cp out/vo/words.json henker-node/assets/vo/words.json
+          cat out/vo/summary.json
           MP3=$(python3 -c "import json;print(json.load(open('out/vo/summary.json'))['audio_mp3'])")
           echo "VO mp3: out/vo/$MP3"; ls -la "out/vo/$MP3"
           echo "VO_MP3=$MP3" >> "$GITHUB_ENV"
