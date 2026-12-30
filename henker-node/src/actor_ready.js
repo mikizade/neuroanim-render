@@ -21,19 +21,24 @@ const TINT = {
   base: new THREE.Color(0xdfe4ee),
 };
 
-// keep only triangles whose three vertices are dominated by one of the given bones
-function pruneToBones(mesh, keepBones) {
-  const g = mesh.geometry;
-  const pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-  const bones = mesh.skeleton.bones;
-  const keep = new Uint8Array(pos.count);
+// keep only the face skin island of the base head: the base texture paints hair on the
+// scalp and two hair shells sit around the face UV island, which pokes through the hood
+// when the head tilts back (Sword_Attack). The ranger hood covers everything but the face.
+const FACE_UV = { cu: 0.19, cv: 0.20, ru: 0.135, rv: 0.142, pow: 2.5 };
+function pruneHeadToFace(mesh) {
+  const g = mesh.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, uv = g.attributes.uv;
+  const bones = mesh.skeleton.bones, keep = new Uint8Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
     let bi = 0, bw = -1;
     for (let j = 0; j < 4; j++) {
       const w = sw.getComponent(i, j);
       if (w > bw) { bw = w; bi = si.getComponent(i, j); }
     }
-    keep[i] = keepBones.has(bones[bi] && bones[bi].name) ? 1 : 0;
+    const bn = bones[bi] && bones[bi].name;
+    if (bn !== 'Head' && bn !== 'neck_01') continue;
+    const du = Math.abs((uv.getX(i) - FACE_UV.cu) / FACE_UV.ru);
+    const dv = Math.abs((uv.getY(i) - FACE_UV.cv) / FACE_UV.rv);
+    if (Math.pow(du, FACE_UV.pow) + Math.pow(dv, FACE_UV.pow) <= 1) keep[i] = 1;
   }
   const src = g.index ? g.index.array : null;
   const triCount = src ? src.length / 3 : pos.count / 3;
@@ -85,11 +90,15 @@ export class ReadyActor {
         if (o.isBone && key === 'outfit' && o.name === 'hand_r') this.handR = o;
       });
       if (key === 'base') {
-        // the base kit is a full body; the outfit covers everything but the head, so keep only
-        // the head/neck triangles of the body mesh (prevents skin poking through the tunic)
+        // the base kit is a full body; the outfit covers everything but the face, so keep only
+        // the face triangles of the base head (prevents skin/hair poking through hood or tunic)
+        const drop = [];
         root.traverse((o) => {
-          if (o.isSkinnedMesh && o.name === 'SuperHero_Male') pruneToBones(o, new Set(['Head', 'neck_01']));
+          if (o.isSkinnedMesh && o.name === 'SuperHero_Male') pruneHeadToFace(o);
+          // white hair-card eyebrows read as cartoonish and glow under the rim light
+          if (o.name === 'Eyebrows' || (o.material && o.material.name === 'MI_Hair_1')) drop.push(o);
         });
+        for (const o of drop) o.parent.remove(o);
       }
       const mixer = new THREE.AnimationMixer(root);
       this.group.add(root);
@@ -102,18 +111,29 @@ export class ReadyActor {
 
   // sword prop (same proportions as before): grip at the palm, blade down/forward
   _buildSword() {
-    const steel = mat(0xcfd7e3, 0.34, 0.85);
-    const steelDk = mat(0x8b95a6, 0.42, 0.80);
-    const leatherDk = mat(0x241912, 0.90, 0.0);
+    const steel = mat(0x9fb0c8, 0.30, 0.55);
+    steel.envMapIntensity = 1.15;
+    const steelDk = mat(0x6f7c92, 0.36, 0.55);
+    steelDk.envMapIntensity = 1.0;
+    const leatherDk = mat(0x1b1410, 0.92, 0.0);
     const sword = new THREE.Group();
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.76, 0.016), steel);
-    blade.position.y = 0.44;
-    const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.70, 0.019), steelDk);
-    fuller.position.y = 0.42;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.11, 4), steel);
-    tip.rotation.set(0, Math.PI / 4, 0); tip.scale.set(1.0, 1.0, 0.35);
-    tip.position.y = 0.915;
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.032, 0.036), steelDk);
+
+    // blade with a real pointed tip (extruded profile, beveled edges catch the rim light)
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.027, 0.06);
+    shape.lineTo(0.027, 0.06);
+    shape.lineTo(0.027, 0.795);
+    shape.lineTo(0.0, 0.925);
+    shape.lineTo(-0.027, 0.795);
+    shape.closePath();
+    const bladeGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.010, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0045, bevelSegments: 1, steps: 1,
+    });
+    bladeGeo.translate(0, 0, -0.005);
+    const blade = new THREE.Mesh(bladeGeo, steel);
+    const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.62, 0.018), steelDk);
+    fuller.position.y = 0.40;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.235, 0.030, 0.034), steelDk);
     guard.position.y = 0.062;
     const guardC = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), steelDk);
     guardC.position.y = 0.062;
@@ -121,7 +141,7 @@ export class ReadyActor {
     grip.position.y = -0.028;
     const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), steelDk);
     pommel.position.y = -0.118;
-    for (const m of [blade, fuller, tip, guard, guardC, grip, pommel]) { m.castShadow = true; sword.add(m); }
+    for (const m of [blade, fuller, guard, guardC, grip, pommel]) { m.castShadow = true; sword.add(m); }
     this.sword = sword;
 
     // anchor at the Idle_Loop t=0 pose so the grip sits in the palm
@@ -135,6 +155,30 @@ export class ReadyActor {
     const local = new THREE.Matrix4().copy(hand.matrixWorld).invert().multiply(desired);
     local.decompose(sword.position, sword.quaternion, sword.scale);
     hand.add(sword);
+  }
+
+  // dark-cinematic look pass: cooler / less saturated base, controlled env reflections
+  applyLookMaterials() {
+    this.group.traverse((o) => {
+      if (!o.material) return;
+      const m = o.material;
+      if (m.name === 'MI_Superhero_Male') {
+        m.color.set(0x747f93);          // cool, desaturated skin so the face sits in shadow
+        m.roughness = 0.94;
+        m.metalness = 0.0;
+        m.envMapIntensity = 0.35;
+        m.needsUpdate = true;
+      } else if (m.name === 'MI_Eyes') {
+        m.roughness = 0.35;
+        m.envMapIntensity = 0.6;
+        m.needsUpdate = true;
+      } else if (m.name === 'MI_Ranger') {
+        m.color.set(0x7d8598);
+        m.roughness = Math.min(1.0, (m.roughness ?? 0.8) + 0.08);
+        m.envMapIntensity = 0.55;
+        m.needsUpdate = true;
+      }
+    });
   }
 
   play(name, t = 0) {
@@ -179,7 +223,7 @@ export class ReadyActor {
       }
       if (w <= 0.0005) continue;
       const dur = this.clips[s.clip].duration;
-      let tw = s.offset + (t - s.t0);
+      let tw = s.offset + (t - s.t0) * (s.speed || 1);
       if (s.once) tw = Math.max(0, Math.min(dur - 0.0005, tw));
       else tw = ((tw % dur) + dur) % dur;
       const prev = used[s.clip];

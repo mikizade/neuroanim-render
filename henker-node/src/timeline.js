@@ -20,12 +20,65 @@ function panRamp(x) {
   return 0.5 * WALK_RAMP + (x - WALK_RAMP);
 }
 
-export function walkPanPx(t) {
+function panFor(t, windows, speed) {
   let px = 0;
-  for (const [a, b] of [[1.0, 4.0], [12.0, 15.0]]) {
-    px += WALK_SPEED_PX * (panRamp(Math.max(0, t - a)) - panRamp(Math.max(0, t - b)));
+  for (const [a, b] of windows) {
+    px += speed * (panRamp(Math.max(0, t - a)) - panRamp(Math.max(0, t - b)));
   }
   return px;
+}
+
+export function walkPanPx(t) {
+  return panFor(t, [[1.0, 4.0], [12.0, 15.0]], WALK_SPEED_PX);
+}
+
+// --- 10 s dark-cinematic LOOK TEST timeline (?look=1) -----------------------
+// One continuous slow push-in on a medium shot; idle -> walk profile -> idle ->
+// slow-motion sword beat -> idle. Pure function of t, deterministic.
+export const LOOK_DURATION = 10.0;
+export const LOOK_WALK_SPEED_PX = 325.0; // Walk_Loop stride at the z=0 plane (px/s at zoom 1)
+export const LOOK_SEGMENTS = [
+  { clip: 'Idle_Loop', t0: 0.0, t1: 2.6, offset: 0.25, fadeIn: 0 },
+  { clip: 'Walk_Loop', t0: 2.6, t1: 5.0, offset: 0.0, fadeIn: 0.34 },
+  { clip: 'Idle_Loop', t0: 5.0, t1: 6.45, offset: 0.55, fadeIn: 0.34 },
+  { clip: 'Sword_Attack', t0: 6.45, t1: 8.37, offset: 0.0, fadeIn: 0.28, once: true, speed: 0.80 },
+  { clip: 'Idle_Loop', t0: 8.37, t1: 10.6, offset: 0.95, fadeIn: 0.38 },
+];
+export const LOOK_WALK_SEGMENTS = [
+  { t0: 2.6, t1: 5.0, clip: 'Walk_Loop', offset: 0.0, fadeIn: 0.30 },
+];
+
+export function lookPanPx(t) {
+  return panFor(t, [[2.6, 5.0]], LOOK_WALK_SPEED_PX);
+}
+
+export function lookWalkWeightAt(t) {
+  let w = 0;
+  for (const s of LOOK_WALK_SEGMENTS) {
+    if (t >= s.t0 && t <= s.t1 + 0.3) {
+      const fin = Math.min(1, (t - s.t0) / 0.2);
+      const fout = t > s.t1 ? Math.max(0, 1 - (t - s.t1) / 0.3) : 1;
+      w = Math.max(w, Math.min(fin, fout));
+    }
+  }
+  return w;
+}
+
+// slow push-in zoom factor k (camera z = CAM_Z0 / k), monotonic with a soft start/end
+export function lookZoom(t) {
+  const x = Math.max(0, Math.min(1, t / LOOK_DURATION));
+  const s = x * x * (3 - 2 * x);
+  return 1.0 + 0.26 * (0.45 * x + 0.55 * s);
+}
+
+const smooth2 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+// actor body yaw (radians) for the look test: profile walk, slight square-up for the sword beat
+export function lookYaw(t) {
+  const sw = (a, b) => smooth2((t - a) / (b - a));
+  const walk = (Math.PI / 2) * (sw(2.30, 2.72) - sw(4.86, 5.28));
+  const sword = 0.42 * (sw(5.95, 6.45) - sw(8.25, 8.80));
+  return walk + sword;
 }
 
 export function walkWeightAt(t) {
