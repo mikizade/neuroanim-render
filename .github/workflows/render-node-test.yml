@@ -1,0 +1,186 @@
+name: VB001 Node test — ~18s clean Henker animation (ready-made Quaternius character, Node.js + three.js + ffmpeg, GitHub only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Render plan JSON in repo root (used for Piper VO)"
+        required: true
+        default: "vb001_motion_test_plan.json"
+      name:
+        description: "Output basename (without .mp4)"
+        required: true
+        default: "vb001_henker_node_test"
+      workers:
+        description: "Parallel headless Chromium workers (each renders a frame chunk)"
+        required: true
+        default: "8"
+      retention_days:
+        description: "Artifact retention (days)"
+        required: true
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vb001-node-test
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout + record start time
+        run: |
+          echo "RUN_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          echo "run started $(date -u +%H:%M:%S) UTC"
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: henker-node/package-lock.json
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + fonts (DejaVu)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python deps (piper for VO, Pillow for textures)
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check piper-tts onnx pillow numpy
+
+      - name: Cache Quaternius CC0 packs (itch.io zips: UAL, Universal Base Characters, Modular Character Outfits)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/quat-packs
+          key: quat-packs-v1-ual-ubc-outfits
+
+      - name: "0) Prepare ready-made actor assets (download CC0 packs, extract glTF, downscale textures, copy plates + fonts)"
+        run: |
+          python3 henker-node/tools/prepare_ready_assets.py \
+            --out henker-node/assets --repo . --fonts /usr/share/fonts/truetype/dejavu
+          ls -la henker-node/assets/ready henker-node/assets/anim henker-node/assets/fonts
+          for f in henker-node/assets/anim/UAL1_Standard.glb henker-node/assets/ready/Superhero_Male_FullBody.gltf \
+                   henker-node/assets/ready/Male_Ranger.gltf henker-node/assets/layered_bg.jpg \
+                   henker-node/assets/layered_branches.jpg henker-node/assets/snow.json \
+                   henker-node/assets/fonts/DejaVuSans-Bold.ttf henker-node/assets/fonts/DejaVuSans.ttf; do
+            if [ ! -f "$f" ]; then echo "MISSING: $f"; exit 1; fi
+          done
+          echo "assets OK"
+
+      - name: "1) Piper TTS + word timing (server, CC0 voice)"
+        run: |
+          python3 tts_piper.py --plan "${{ inputs.plan }}" --out out/vo
+          ls -la out/vo
+
+      - name: "2) Timing QA + feed fresh words.json / audio to the Node renderer"
+        run: |
+          python3 - <<'EOF'
+          import json
+          w = json.load(open("out/vo/words.json", encoding="utf-8"))
+          sents = [s for b in w["blocks"] for s in b["sentences"]]
+          bad_overlap, bad_mono = 0, 0
+          prev_t1 = -1.0
+          for s in sents:
+              if s["t0"] < prev_t1 - 1e-6:
+                  bad_overlap += 1
+              prev_t1 = max(prev_t1, s["t1"])
+              last = -1.0
+              for tk in s["tokens"]:
+                  if tk["t0"] < last - 1e-6 or tk["t1"] < tk["t0"] - 1e-6:
+                      bad_mono += 1
+                  last = max(last, tk["t0"])
+          print(f"sentences={len(sents)} sentence_overlaps={bad_overlap} token_order_errors={bad_mono} duration={w['duration']}")
+          assert bad_overlap == 0 and bad_mono == 0, "timing QA failed"
+          assert w["duration"] >= 18.0, "VO shorter than the 18 s test clip"
+          EOF
+          cp out/vo/words.json henker-node/assets/vo/words.json
+          MP3=$(python3 -c "import json;print(json.load(open('out/vo/summary.json'))['audio_mp3'])")
+          echo "VO mp3: out/vo/$MP3"; ls -la "out/vo/$MP3"
+          echo "VO_MP3=$MP3" >> "$GITHUB_ENV"
+
+      - name: "3) npm ci + Chrome for Testing (puppeteer-core)"
+        run: |
+          cd henker-node
+          npm ci --no-audit --no-fund
+          node --version
+          npx --yes @puppeteer/browsers install chrome@stable --path "$HOME/.cache/puppeteer"
+          CHROME_BIN=$(ls -d "$HOME"/.cache/puppeteer/chrome/*/chrome-linux64/chrome 2>/dev/null | head -n1)
+          if [ -z "$CHROME_BIN" ]; then echo "no Chrome binary found"; exit 1; fi
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+          echo "CHROME_BIN=$CHROME_BIN"
+          "$CHROME_BIN" --version
+
+      - name: "4) Render 540 frames (Node.js: three.js ready-made actor + 2D compositor in headless Chromium) → ffmpeg H.264/AAC + sheet/stills"
+        run: |
+          cd henker-node
+          node src/render.mjs \
+            --audio "$GITHUB_WORKSPACE/out/vo/${{ env.VO_MP3 }}" \
+            --out "out/${{ inputs.name }}.mp4" \
+            --sheet "out/${{ inputs.name }}_contact.jpg" \
+            --stills "1.0,4.6,7.4,8.3,13.6" \
+            --workers "${{ inputs.workers }}" --crf 18 --drop-frames
+          ls -la out
+
+      - name: "5) Probe + job summary + elapsed"
+        run: |
+          MP4="henker-node/out/${{ inputs.name }}.mp4"
+          ffprobe -v error -show_entries format=duration,size,bit_rate:stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames,sample_rate,channels -of default=nw=1 "$MP4" | tee /tmp/probe.txt
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$MP4")" = "540"
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          base = "henker-node/out"
+          print("## VB001 NODE TEST (~18 s, Node.js + three.js + ffmpeg, ready-made character)\n")
+          sp = "out/vo/summary.json"
+          if os.path.exists(sp):
+              r = json.load(open(sp, encoding="utf-8"))
+              print(f"**{r['voice']}** · length_scale {r['length_scale']} · **{r['total_words']} words · {r['total_min']} · {r['wpm']} wpm**\n")
+          mp4 = f"{base}/${{ inputs.name }}.mp4"
+          if os.path.exists(mp4):
+              print(f"Video: `{mp4}` — {os.path.getsize(mp4)/1e6:.1f} MB\n")
+          pr = "/tmp/probe.txt"
+          if os.path.exists(pr):
+              print("```\n" + open(pr).read().strip() + "\n```\n")
+          print("Pipeline: Node render.mjs → local static server → 8× headless Chromium (puppeteer-core) each rendering a frame chunk with three.js 0.169 — ready-made Quaternius CC0 character (Universal Base Characters head + Modular Character Outfits 'Male Ranger' dark palette, UAL mocap clips, side-on walk profile, sword prop) over the 2D compositor (bg pan, branches multiply + parallax, fog, contact shadow, snow; no text overlays) → PNG frames → ffmpeg H.264 CRF 18 + AAC 48k.")
+          EOF
+          ELAPSED=$(( $(date +%s) - RUN_START_EPOCH ))
+          echo "TOTAL_ELAPSED_SECONDS=$ELAPSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "total elapsed: ${ELAPSED}s"
+
+      - name: Upload video + contact sheet + stills + VO timing
+        uses: actions/upload-artifact@v4
+        with:
+          name: vb001-node-test-${{ github.run_number }}
+          path: |
+            henker-node/out/${{ inputs.name }}.mp4
+            henker-node/out/${{ inputs.name }}_contact.jpg
+            henker-node/out/${{ inputs.name }}_still_*.png
+            out/vo/summary.json
+            out/vo/words.json
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (separate tag vb001-node-test; does NOT touch vb001-henker or other test tags)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: vb001-node-test
+        run: |
+          mkdir -p pub
+          cp "henker-node/out/${{ inputs.name }}.mp4" pub/vb001_henker_node_test.mp4
+          cp "henker-node/out/${{ inputs.name }}_contact.jpg" pub/vb001_henker_node_test_contact.jpg
+          cp henker-node/out/${{ inputs.name }}_still_*.png pub/ 2>/dev/null || true
+          cp out/vo/words.json pub/ 2>/dev/null || true
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "VB001 Node test — Henker animation ~18 s (ready-made character, Node.js + ffmpeg)" \
+              --notes "Node.js + ffmpeg route test (~18 s, 1920x1080@30): ready-made Quaternius CC0 character (Universal Base Characters + Modular Character Outfits 'Male Ranger' dark palette) animated with UAL mocap clips in three.js, composited over the 2D winter scene in a headless Chromium compositor driven by Node (puppeteer-core, 8 workers), PNG frames encoded with ffmpeg to H.264 + AAC 48k. Clean animation (no title card / logo / subtitles on screen); Piper VO only."
+          gh release upload "$TAG" pub/* --clobber
