@@ -1,0 +1,19 @@
+{
+  "name": "henker-node",
+  "version": "1.0.0",
+  "description": "VB001 Henker — Node.js + ffmpeg pipeline: ready-made Quaternius CC0 character (Universal Base Characters + Modular Character Outfits + UAL mocap clips) in three.js + 2D compositor in headless Chromium, PNG frames, ffmpeg H.264/AAC.",
+  "main": "index.js",
+  "scripts": {
+    "preview": "node src/preview.mjs",
+    "render": "node src/render.mjs --out out/vb001_henker_node_test.mp4 --workers 8 --sheet out/vb001_henker_node_test_contact.jpg --stills 1.0,4.6,7.4,8.3,13.6"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "puppeteer-core": "^23.11.1",
+    "three": "^0.169.0"
+  },
+  "private": true
+}
