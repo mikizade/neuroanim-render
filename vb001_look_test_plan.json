@@ -1,0 +1,61 @@
+{
+ "episode": "vb001_look_test",
+ "series": "VERLORENE BERUFE",
+ "title": "VB001 Look Test (Henker, 10 s)",
+ "subtitle": "HENKER / SCHARFRICHTER",
+ "voice": {
+  "voice": "de_DE-thorsten-high",
+  "length_scale": 1.82,
+  "sentence_silence": 0.0
+ },
+ "gaps": {
+  "lead_in": 1.0,
+  "sentence": 0.22,
+  "block": 0.8,
+  "chapter": 1.3,
+  "tail": 2.6
+ },
+ "chapters": [
+  {
+   "id": "ch00",
+   "num": "00",
+   "title": "KALTSTART (Hook)",
+   "blocks": [
+    1
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": 1,
+   "chapter": "ch00",
+   "chapter_num": "00",
+   "chapter_title": "KALTSTART (Hook)",
+   "title": "KALTSTART",
+   "bgs": [
+    "bg_galgenberg"
+   ],
+   "cast": [
+    "henker",
+    "henker_beil"
+   ],
+   "cards": [
+    "1276 AUGSBURG",
+    "MEISTER HANS",
+    "FREIMANN"
+   ],
+   "fx": "ay işığı, qar dənələri, yavaş zoom",
+   "sentences": [
+    "Die Stadt heißt Augsburg. Der Beruf heißt: Scharfrichter."
+   ]
+  }
+ ],
+ "motion": {
+  "enabled": true,
+  "shot_seconds": 8.0,
+  "zoom": 0.1,
+  "bob_px": 3.0,
+  "particles": true,
+  "fog": true
+ }
+}
