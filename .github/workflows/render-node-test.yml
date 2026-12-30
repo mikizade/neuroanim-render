@@ -59,7 +59,7 @@ jobs:
         run: |
           python3 -m pip install --quiet --disable-pip-version-check piper-tts onnx pillow numpy
 
-      - name: Cache Quaternius CC0 packs (itch.io zips: UAL, Universal Base Characters, Modular Character Outfits)
+      - name: "Cache Quaternius CC0 packs (itch.io zips — UAL, Universal Base Characters, Modular Character Outfits)"
         uses: actions/cache@v4
         with:
           path: ~/.cache/quat-packs
