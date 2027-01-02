@@ -1,0 +1,182 @@
+name: VB001 Henker — Flow stills + external AI voice (GitHub only)
+
+# Repo kökündə lazım olan fayllar:
+#   berufe_lang.py, berufe_bg.py, berufe_cast.py, berufe_registry.json,
+#   vb001_henker_plan.json, align_to_words.py, align_words.py,
+#   flow_plan.py, flow_patch_cards.py
+#   images/s01_01.jpg ... s20_03.jpg        (56 Flow şəkli, sBB_NN adı ilə)
+#   audio/ch00.mp3 ... ch08.mp3             (xarici AI səs, fəsillər üzrə)
+# Axın: mp3 -> wav -> faster-whisper alignment (words.json) -> concat ->
+#       flow plan + cards -> berufe_lang render -> QA stills -> Release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Əsas plan JSON (repo kökü)"
+        required: true
+        default: "vb001_henker_plan.json"
+      name:
+        description: "Çıxış adı"
+        required: true
+        default: "vb001_henker_flow"
+      workers:
+        description: "Paralel render seqmentləri"
+        required: true
+        default: "4"
+      retention_days:
+        description: "Artifact saxlanma günləri"
+        required: false
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vb001-flow-render
+  cancel-in-progress: false
+
+jobs:
+  render-flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + fonts (DejaVu)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install Python deps (alignment + imaging)
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check faster-whisper pillow numpy
+
+      - name: "1) Convert chapter audio mp3 -> wav (48k mono) + completeness check"
+        run: |
+          mkdir -p out/vo
+          n=0
+          for f in audio/ch*.mp3; do
+            [ -e "$f" ] || continue
+            ffmpeg -y -v error -i "$f" -ac 1 -ar 48000 "out/vo/$(basename "${f%.mp3}").wav"
+            n=$((n+1))
+          done
+          echo "wav chapters: $n"
+          ls -lh out/vo/
+          [ "$n" -eq 9 ] || { echo "ERROR: expected 9 chapter files audio/ch00..ch08.mp3"; exit 1; }
+
+      - name: "2) External voice -> karaoke word timing (faster-whisper)"
+        run: |
+          python3 align_to_words.py --plan "${{ inputs.plan }}" --audio-dir out/vo --out out/vo/words.json --strict
+
+      - name: "3) Concat chapter wavs -> single narration wav (+ mp3 copy)"
+        run: |
+          ls out/vo/ch*.wav | sort > out/vo/list.txt
+          ffmpeg -y -v error -f concat -safe 0 -i out/vo/list.txt -c:a pcm_s16le out/vo/vb001_full.wav
+          ffmpeg -y -v error -i out/vo/vb001_full.wav -codec:a libmp3lame -b:a 160k out/vo/vb001_full.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/vo/vb001_full.wav
+
+      - name: "4) Flow images -> flow plan + registry, patch info cards"
+        run: |
+          python3 flow_plan.py --plan "${{ inputs.plan }}" --images images \
+            --registry berufe_registry.json --assets-dir assets/berufe \
+            --out-plan vb001_henker_flow.json --out-registry berufe_registry_flow.json \
+            --episode-id vb001
+          python3 flow_patch_cards.py --plan vb001_henker_flow.json
+          cp berufe_registry_flow.json assets/berufe/registry.json
+
+      - name: "5) Timing QA (sentence non-overlap, token monotonic)"
+        run: |
+          python3 - <<'EOF'
+          import json
+          w = json.load(open("out/vo/words.json", encoding="utf-8"))
+          sents = [s for b in w["blocks"] for s in b["sentences"]]
+          bad_overlap, bad_mono = 0, 0
+          prev_t1 = -1.0
+          for s in sents:
+              if s["t0"] < prev_t1 - 1e-6:
+                  bad_overlap += 1
+              prev_t1 = max(prev_t1, s["t1"])
+              last = -1.0
+              for tk in s["tokens"]:
+                  if tk["t0"] < last - 1e-6 or tk["t1"] < tk["t0"] - 1e-6:
+                      bad_mono += 1
+                  last = max(last, tk["t0"])
+          print(f"sentences={len(sents)} sentence_overlaps={bad_overlap} token_order_errors={bad_mono} duration={w['duration']}")
+          assert bad_overlap == 0 and bad_mono == 0, "timing QA failed"
+          EOF
+
+      - name: "6) Render 1080p30 (Flow stills + Ken Burns motion + karaoke)"
+        run: |
+          python3 berufe_lang.py \
+            --plan vb001_henker_flow.json \
+            --words out/vo/words.json \
+            --audio out/vo/vb001_full.wav \
+            --assets assets/berufe \
+            --out out --name "${{ inputs.name }}" --workers "${{ inputs.workers }}"
+
+      - name: "7) QA stills (sample frames)"
+        run: |
+          python3 - <<'EOF' > /tmp/still_times.txt
+          import json
+          w = json.load(open("out/vo/words.json", encoding="utf-8"))
+          dur = w["duration"]
+          ts = [round(dur * k / 11, 1) for k in range(1, 11)]
+          print(",".join(str(t) for t in ts), end="")
+          EOF
+          python3 berufe_lang.py --plan vb001_henker_flow.json --words out/vo/words.json \
+            --assets assets/berufe \
+            --still "$(cat /tmp/still_times.txt)" --still-dir out/qa || true
+
+      - name: "8) Job summary"
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          w = json.load(open("out/vo/words.json", encoding="utf-8"))
+          words = sum(len(s["tokens"]) for b in w["blocks"] for s in b["sentences"])
+          dur = w["duration"]
+          print("## VB001 — Henker / Scharfrichter (Flow rejimi)\n")
+          print(f"Xarici AI səs (fəsil-fəsil) · faster-whisper alignment · **{words} söz · {dur/60:.2f} dəq · {words/(dur/60):.1f} wpm**\n")
+          mp4 = "out/${{ inputs.name }}.mp4"
+          if os.path.exists(mp4):
+              print(f"Video: `{mp4}` — {os.path.getsize(mp4)/1e6:.1f} MB\n")
+          print("| Block | Sentences | Start | End |\n|---|---|---|---|")
+          for b in w["blocks"]:
+              t0 = b["sentences"][0]["t0"] if b["sentences"] else 0
+              t1 = b["sentences"][-1]["t1"] if b["sentences"] else 0
+              print(f"| {b['id']} {b.get('title') or ''} | {len(b['sentences'])} | {t0:.1f} s | {t1:.1f} s |")
+          EOF
+
+      - name: Upload video + audio + timing + flow plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: vb001-henker-flow-${{ github.run_number }}
+          path: |
+            out/${{ inputs.name }}.mp4
+            out/vo/words.json
+            out/vo/vb001_full.mp3
+            vb001_henker_flow.json
+            out/qa/
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (video + audio + timing, public download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: vb001-henker-flow
+        run: |
+          mkdir -p pub
+          cp "out/${{ inputs.name }}.mp4" pub/vb001_henker_flow.mp4
+          cp out/vo/words.json pub/
+          cp out/vo/vb001_full.mp3 pub/
+          cp vb001_henker_flow.json pub/
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "VB001 Henker / Scharfrichter — Flow Render" \
+              --notes "Flow stills (56) + xarici AI səs (fasıl-fasıl) + faster-whisper karaoke vaxtları + 1080p30 render."
+          gh release upload "$TAG" pub/* --clobber
