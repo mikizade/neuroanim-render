@@ -77,7 +77,7 @@ jobs:
 
       - name: "3) Concat chapter wavs -> single narration wav (+ mp3 copy)"
         run: |
-          for f in $(ls out/vo/ch*.wav | sort); do echo "file '$f'"; done > out/vo/list.txt
+          for f in $(ls out/vo/ch*.wav | sort); do echo "file '$(basename "$f")'"; done > out/vo/list.txt
           ffmpeg -y -v error -f concat -safe 0 -i out/vo/list.txt -c:a pcm_s16le out/vo/vb001_full.wav
           ffmpeg -y -v error -i out/vo/vb001_full.wav -codec:a libmp3lame -b:a 160k out/vo/vb001_full.mp3
           ffprobe -v error -show_entries format=duration -of csv=p=0 out/vo/vb001_full.wav
